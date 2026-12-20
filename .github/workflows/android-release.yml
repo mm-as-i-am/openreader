@@ -45,6 +45,8 @@ jobs:
 
       - name: Build Android APK (EAS)
         id: build
+        env:
+          EAS_NO_VCS: "1"
         run: |
           set -euo pipefail
           eas build \
