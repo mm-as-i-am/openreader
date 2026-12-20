@@ -1,0 +1,27 @@
+diff --git a/node_modules/expo-background-task/android/build.gradle b/node_modules/expo-background-task/android/build.gradle
+index 0bb9458..a1f0e5c 100644
+--- a/node_modules/expo-background-task/android/build.gradle
++++ b/node_modules/expo-background-task/android/build.gradle
+@@ -16,7 +16,7 @@ android {
+ }
+ 
+ dependencies {
+-  implementation 'androidx.work:work-runtime-ktx:2.10.5'
++  implementation 'androidx.work:work-runtime-ktx:2.11.2'
+   implementation 'com.facebook.react:react-android'
+ 
+   testImplementation 'junit:junit:4.13.2'
+diff --git a/node_modules/expo-background-task/android/proguard-rules.pro b/node_modules/expo-background-task/android/proguard-rules.pro
+index 8265121..df4c9f7 100644
+--- a/node_modules/expo-background-task/android/proguard-rules.pro
++++ b/node_modules/expo-background-task/android/proguard-rules.pro
+@@ -1 +1,9 @@
+ -keep class expo.modules.backgroundtask.** { *; }
++
++# WorkManager creates these by reflection; R8 full mode (AGP 9 / SDK 58) strips
++# no-arg constructors unless they are named in keep rules.
++-keep class androidx.work.impl.WorkDatabase_Impl { <init>(); }
++-keep class * extends androidx.room.RoomDatabase { <init>(); }
++-keep class * extends androidx.work.InputMerger { <init>(); }
++-keep class androidx.work.OverwritingInputMerger { <init>(); }
++-keep class androidx.work.ArrayCreatingInputMerger { <init>(); }
