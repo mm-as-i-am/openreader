@@ -44,6 +44,7 @@ export function ArticlesListPane({ feedId }: Props) {
   const [longPressItem, setLongPressItem] = useState<ItemListRow | null>(null);
 
   const loadInitial = useCallback(async () => {
+    await Promise.resolve();
     if (feedId == null) {
       setItems([]);
       setHasMore(false);
@@ -60,7 +61,14 @@ export function ArticlesListPane({ feedId }: Props) {
   }, [db, feedId, unreadOnly, sortOrder]);
 
   useEffect(() => {
-    void loadInitial();
+    let cancelled = false;
+    void (async () => {
+      await loadInitial();
+      if (cancelled) return;
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [loadInitial]);
 
   const onRefresh = useCallback(async () => {

@@ -94,34 +94,45 @@ export function FeedEditModal({
   const [findStatus, setFindStatus] = useState<string | null>(null);
   const [urlStatus, setUrlStatus] = useState<string | null>(null);
   const [iconSaved, setIconSaved] = useState(false);
+  const [appliedFeed, setAppliedFeed] = useState<Feed | null>(null);
+
+  if (feed !== appliedFeed) {
+    setAppliedFeed(feed);
+    if (feed) {
+      setTitle(feed.title);
+      setExcludeFromSync(feed.exclude_from_sync !== 0);
+      setLoadImages(feed.load_images !== 0);
+      setOfflineFormat(feed.offline_format ?? 'default');
+      setViewFormat(feed.view_format ?? 'default');
+      setTtsLanguage(normalizeSpeechLang(feed.tts_language) || '');
+      setFormatPickerOpen(false);
+      setViewFormatPickerOpen(false);
+      setTtsPickerOpen(false);
+      setTtsVoicesReady(false);
+      setFindStatus(null);
+      setFindingIcon(false);
+      setUrlStatus(null);
+      setIconSaved(Boolean(feed.icon_path));
+    }
+  }
 
   useEffect(() => {
     if (!feed) return;
-    setTitle(feed.title);
-    setExcludeFromSync(feed.exclude_from_sync !== 0);
-    setLoadImages(feed.load_images !== 0);
-    setOfflineFormat(feed.offline_format ?? 'default');
-    setViewFormat(feed.view_format ?? 'default');
-    setTtsLanguage(normalizeSpeechLang(feed.tts_language) || '');
-    setFormatPickerOpen(false);
-    setViewFormatPickerOpen(false);
-    setTtsPickerOpen(false);
-    setTtsVoicesReady(false);
+    let cancelled = false;
     void (async () => {
       try {
         const Speech = await import('expo-speech');
         const voices = await Speech.getAvailableVoicesAsync();
-        setTtsAvailable(availableSpeechLanguages(voices));
+        if (!cancelled) setTtsAvailable(availableSpeechLanguages(voices));
       } catch {
-        setTtsAvailable([]);
+        if (!cancelled) setTtsAvailable([]);
       } finally {
-        setTtsVoicesReady(true);
+        if (!cancelled) setTtsVoicesReady(true);
       }
     })();
-    setFindStatus(null);
-    setFindingIcon(false);
-    setUrlStatus(null);
-    setIconSaved(Boolean(feed.icon_path));
+    return () => {
+      cancelled = true;
+    };
   }, [feed]);
 
   if (!feed) return null;

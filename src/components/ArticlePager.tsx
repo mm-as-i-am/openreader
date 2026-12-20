@@ -106,8 +106,8 @@ function PaneLayer({
   children: ReactNode;
 }) {
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: slot.value * pageWidth.value + dragX.value }],
-    width: pageWidth.value,
+    transform: [{ translateX: slot.get() * pageWidth.get() + dragX.get() }],
+    width: pageWidth.get(),
   }));
 
   return (
@@ -141,6 +141,7 @@ export const ArticlePager = forwardRef<ArticlePagerHandle, Props>(
 
     const [panes, setPanes] = useState<PaneTriple>([higher, current, lower]);
     const [seenProps, setSeenProps] = useState({ current, higher, lower });
+    const [slotResetKey, setSlotResetKey] = useState(0);
 
     const dragX = useSharedValue(0);
     const dragStart = useSharedValue(0);
@@ -158,14 +159,14 @@ export const ArticlePager = forwardRef<ArticlePagerHandle, Props>(
     const lowerNavId = neighborId(lower, current.item.id);
 
     useEffect(() => {
-      pageWidth.value = width;
+      pageWidth.set(width);
     }, [width, pageWidth]);
 
     useEffect(() => {
-      hasHigher.value = higherNavId != null;
-      hasLower.value = lowerNavId != null;
-      higherIdSv.value = higherNavId ?? -1;
-      lowerIdSv.value = lowerNavId ?? -1;
+      hasHigher.set(higherNavId != null);
+      hasLower.set(lowerNavId != null);
+      higherIdSv.set(higherNavId ?? -1);
+      lowerIdSv.set(lowerNavId ?? -1);
     }, [
       higherNavId,
       lowerNavId,
@@ -183,16 +184,25 @@ export const ArticlePager = forwardRef<ArticlePagerHandle, Props>(
       setSeenProps({ current, higher, lower });
       const known = panes.some((pane) => pane?.item.id === current.item.id);
       if (!known) {
-        slot0.value = -1;
-        slot1.value = 0;
-        slot2.value = 1;
-        dragX.value = 0;
         setPanes([higher, current, lower]);
+        setSlotResetKey((key) => key + 1);
       } else {
         setPanes(syncPaneData(panes, current, higher, lower));
       }
-      settling.value = false;
     }
+
+    useEffect(() => {
+      if (slotResetKey === 0) return;
+      slot0.set(-1);
+      slot1.set(0);
+      slot2.set(1);
+      dragX.set(0);
+      settling.set(false);
+    }, [slotResetKey, slot0, slot1, slot2, dragX, settling]);
+
+    useEffect(() => {
+      settling.set(false);
+    }, [current, higher, lower, settling]);
 
     const finishNavigate = useCallback(
       (navigateId: number | null) => {
@@ -200,7 +210,7 @@ export const ArticlePager = forwardRef<ArticlePagerHandle, Props>(
           onNavigate(navigateId);
           return;
         }
-        settling.value = false;
+        settling.set(false);
       },
       [onNavigate, settling]
     );
@@ -212,23 +222,31 @@ export const ArticlePager = forwardRef<ArticlePagerHandle, Props>(
         const dir = direction === 'lower' ? 1 : -1;
         runOnUI((goId: number, slotDir: number, pageW: number) => {
           'worklet';
-          if (settling.value) return;
-          settling.value = true;
+          if (settling.get()) return;
+          settling.set(true);
           const target = slotDir === 1 ? -pageW : pageW;
-          dragX.value = withSpring(target, SPRING, (finished) => {
-            if (!finished) return;
-            if (slotDir === 1) {
-              slot0.value = slot0.value === 1 ? 0 : slot0.value === 0 ? -1 : 1;
-              slot1.value = slot1.value === 1 ? 0 : slot1.value === 0 ? -1 : 1;
-              slot2.value = slot2.value === 1 ? 0 : slot2.value === 0 ? -1 : 1;
-            } else {
-              slot0.value = slot0.value === -1 ? 0 : slot0.value === 0 ? 1 : -1;
-              slot1.value = slot1.value === -1 ? 0 : slot1.value === 0 ? 1 : -1;
-              slot2.value = slot2.value === -1 ? 0 : slot2.value === 0 ? 1 : -1;
-            }
-            dragX.value = 0;
-            runOnJS(finishNavigate)(goId);
-          });
+          dragX.set(
+            withSpring(target, SPRING, (finished) => {
+              if (!finished) return;
+              if (slotDir === 1) {
+                const s0 = slot0.get();
+                const s1 = slot1.get();
+                const s2 = slot2.get();
+                slot0.set(s0 === 1 ? 0 : s0 === 0 ? -1 : 1);
+                slot1.set(s1 === 1 ? 0 : s1 === 0 ? -1 : 1);
+                slot2.set(s2 === 1 ? 0 : s2 === 0 ? -1 : 1);
+              } else {
+                const s0 = slot0.get();
+                const s1 = slot1.get();
+                const s2 = slot2.get();
+                slot0.set(s0 === -1 ? 0 : s0 === 0 ? 1 : -1);
+                slot1.set(s1 === -1 ? 0 : s1 === 0 ? 1 : -1);
+                slot2.set(s2 === -1 ? 0 : s2 === 0 ? 1 : -1);
+              }
+              dragX.set(0);
+              runOnJS(finishNavigate)(goId);
+            })
+          );
         })(id, dir, width);
       },
       [
@@ -259,26 +277,26 @@ export const ArticlePager = forwardRef<ArticlePagerHandle, Props>(
           .activeOffsetX([-12, 12])
           .failOffsetY([-10, 10])
           .onStart(() => {
-            if (settling.value) return;
+            if (settling.get()) return;
             cancelAnimation(dragX);
-            dragStart.value = dragX.value;
+            dragStart.set(dragX.get());
           })
           .onUpdate((event) => {
-            if (settling.value) return;
-            const w = pageWidth.value;
-            let next = dragStart.value + event.translationX;
-            const min = hasLower.value ? -w : 0;
-            const max = hasHigher.value ? w : 0;
+            if (settling.get()) return;
+            const w = pageWidth.get();
+            let next = dragStart.get() + event.translationX;
+            const min = hasLower.get() ? -w : 0;
+            const max = hasHigher.get() ? w : 0;
             if (next < min) {
               next = min + (next - min) * 0.25;
             } else if (next > max) {
               next = max + (next - max) * 0.25;
             }
-            dragX.value = next;
+            dragX.set(next);
           })
           .onEnd((event) => {
-            if (settling.value) return;
-            const w = pageWidth.value;
+            if (settling.get()) return;
+            const w = pageWidth.get();
             const threshold = w * 0.22;
             let target = 0;
             let goId = -1;
@@ -286,42 +304,47 @@ export const ArticlePager = forwardRef<ArticlePagerHandle, Props>(
 
             const toLower =
               (event.translationX <= -threshold || event.velocityX < -600) &&
-              hasLower.value;
+              hasLower.get();
             const toHigher =
               (event.translationX >= threshold || event.velocityX > 600) &&
-              hasHigher.value;
+              hasHigher.get();
 
             if (toLower) {
               target = -w;
-              goId = lowerIdSv.value;
+              goId = lowerIdSv.get();
               direction = 1;
             } else if (toHigher) {
               target = w;
-              goId = higherIdSv.value;
+              goId = higherIdSv.get();
               direction = -1;
             }
 
             const id = goId;
             const dir = direction;
-            if (dir !== 0) settling.value = true;
-            dragX.value = withSpring(target, SPRING, (finished) => {
-              if (!finished) return;
-              if (dir === 1) {
-                slot0.value = slot0.value === 1 ? 0 : slot0.value === 0 ? -1 : 1;
-                slot1.value = slot1.value === 1 ? 0 : slot1.value === 0 ? -1 : 1;
-                slot2.value = slot2.value === 1 ? 0 : slot2.value === 0 ? -1 : 1;
-                dragX.value = 0;
-              } else if (dir === -1) {
-                slot0.value =
-                  slot0.value === -1 ? 0 : slot0.value === 0 ? 1 : -1;
-                slot1.value =
-                  slot1.value === -1 ? 0 : slot1.value === 0 ? 1 : -1;
-                slot2.value =
-                  slot2.value === -1 ? 0 : slot2.value === 0 ? 1 : -1;
-                dragX.value = 0;
-              }
-              runOnJS(finishNavigate)(id >= 0 ? id : null);
-            });
+            if (dir !== 0) settling.set(true);
+            dragX.set(
+              withSpring(target, SPRING, (finished) => {
+                if (!finished) return;
+                if (dir === 1) {
+                  const s0 = slot0.get();
+                  const s1 = slot1.get();
+                  const s2 = slot2.get();
+                  slot0.set(s0 === 1 ? 0 : s0 === 0 ? -1 : 1);
+                  slot1.set(s1 === 1 ? 0 : s1 === 0 ? -1 : 1);
+                  slot2.set(s2 === 1 ? 0 : s2 === 0 ? -1 : 1);
+                  dragX.set(0);
+                } else if (dir === -1) {
+                  const s0 = slot0.get();
+                  const s1 = slot1.get();
+                  const s2 = slot2.get();
+                  slot0.set(s0 === -1 ? 0 : s0 === 0 ? 1 : -1);
+                  slot1.set(s1 === -1 ? 0 : s1 === 0 ? 1 : -1);
+                  slot2.set(s2 === -1 ? 0 : s2 === 0 ? 1 : -1);
+                  dragX.set(0);
+                }
+                runOnJS(finishNavigate)(id >= 0 ? id : null);
+              })
+            );
           }),
       [
         dragStart,

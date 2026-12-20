@@ -102,9 +102,7 @@ export default function ArticlesScreen() {
   const [longPressItem, setLongPressItem] = useState<ItemListRow | null>(null);
   const markedRef = useRef<Set<number>>(new Set());
   const markReadOnScrollRef = useRef(markReadOnScroll);
-  markReadOnScrollRef.current = markReadOnScroll;
   const itemsCountRef = useRef(0);
-  itemsCountRef.current = items.length;
   const scrollOffsetRef = useRef(0);
   const listRef = useRef<{
     scrollToOffset?: (params: { offset: number; animated?: boolean }) => void;
@@ -138,7 +136,13 @@ export default function ArticlesScreen() {
     }
   }, [db, feedId, starredOnly, tagFilter, tagId, t]);
 
+  useEffect(() => {
+    markReadOnScrollRef.current = markReadOnScroll;
+    itemsCountRef.current = items.length;
+  }, [markReadOnScroll, items.length]);
+
   const loadInitial = useCallback(async () => {
+    await Promise.resolve();
     await refreshTitle();
     const rows = await listItems(db, {
       ...listQuery,
@@ -151,7 +155,14 @@ export default function ArticlesScreen() {
   }, [db, listQuery, refreshTitle]);
 
   useEffect(() => {
-    void loadInitial();
+    let cancelled = false;
+    void (async () => {
+      await loadInitial();
+      if (cancelled) return;
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [loadInitial]);
 
   const restoreScroll = useCallback(() => {
@@ -309,8 +320,18 @@ export default function ArticlesScreen() {
     setAppliedQuery(trimmedSearchQuery(searchQuery));
   }, [searchQuery, t]);
 
-  const onViewableItemsChanged = useRef(
+  const onViewableItemsChangedRef = useRef(
     ({
+      viewableItems: _viewableItems,
+      changed: _changed,
+    }: {
+      viewableItems: ListViewToken[];
+      changed: ListViewToken[];
+    }) => {}
+  );
+
+  useEffect(() => {
+    onViewableItemsChangedRef.current = ({
       viewableItems,
       changed,
     }: {
@@ -338,12 +359,22 @@ export default function ArticlesScreen() {
           );
         });
       }
-    }
-  ).current;
+    };
+  }, [db]);
 
-  const viewabilityConfig = useRef({
-    itemVisiblePercentThreshold: 60,
-  }).current;
+  const onViewableItemsChanged = useCallback(
+    (info: { viewableItems: ListViewToken[]; changed: ListViewToken[] }) => {
+      onViewableItemsChangedRef.current(info);
+    },
+    []
+  );
+
+  const viewabilityConfig = useMemo(
+    () => ({
+      itemVisiblePercentThreshold: 60,
+    }),
+    []
+  );
 
   const sections = useMemo(() => {
     if (!groupByFeed || feedId != null || tagFilter) return null;
@@ -463,6 +494,7 @@ export default function ArticlesScreen() {
       unreadOnly,
       onUnreadOnlyChange,
       onRefresh,
+      refreshing,
       setChrome,
     ])
   );

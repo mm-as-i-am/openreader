@@ -58,7 +58,9 @@ export function ArticleBody({
   const allowImages = loadRemoteImages && showImages && item.feed_load_images !== 0;
   const bodyText = stripHtml(bodyHtml || item.content || item.summary || '');
   const heroUri = resolveImageUri(item.image_url, item.image_path);
-  const [heroFailed, setHeroFailed] = useState(false);
+  const heroFailKey = `${item.id}:${heroUri ?? ''}`;
+  const [heroFailedKey, setHeroFailedKey] = useState<string | null>(null);
+  const heroFailed = heroFailedKey === heroFailKey;
   const [heroWidth, setHeroWidth] = useState(0);
   const [heroMeta, setHeroMeta] = useState<{ uri: string; aspect: number } | null>(
     null
@@ -73,10 +75,6 @@ export function ArticleBody({
   const singleTapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const prevItemIdRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    setHeroFailed(false);
-  }, [heroUri, item.id]);
 
   // Reset scroll only when this pane receives a different article.
   useEffect(() => {
@@ -156,7 +154,7 @@ export function ArticleBody({
               setHeroMeta({ uri: heroUri, aspect: height / width });
             }
           }}
-          onError={() => setHeroFailed(true)}
+          onError={() => setHeroFailedKey(heroFailKey)}
         />
       ) : null}
       <Text

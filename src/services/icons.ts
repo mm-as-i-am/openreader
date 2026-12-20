@@ -92,7 +92,7 @@ type EnsureOptions = {
 export async function ensureFeedIcon(
   db: SQLiteDatabase,
   feedId: number,
-  candidates: Array<string | null | undefined>,
+  candidates: (string | null | undefined)[],
   options?: EnsureOptions
 ): Promise<boolean> {
   const feed = await getFeed(db, feedId);

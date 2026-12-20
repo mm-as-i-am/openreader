@@ -60,7 +60,7 @@ export function parseOpml(xml: string): OpmlOutline[] {
 }
 
 export function serializeOpml(
-  feeds: Array<{ title: string; feed_url: string; site_url?: string | null }>
+  feeds: { title: string; feed_url: string; site_url?: string | null }[]
 ): string {
   const outlines = feeds.map((feed) => ({
     '@_text': feed.title,

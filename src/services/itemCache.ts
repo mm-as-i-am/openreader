@@ -20,7 +20,7 @@ import { absoluteUrl } from '@/utils/urls';
 const MAX_INLINE_IMAGES = 12;
 const CONCURRENCY = 2;
 
-let queue: Array<{ db: SQLiteDatabase; itemId: number }> = [];
+let queue: { db: SQLiteDatabase; itemId: number }[] = [];
 let active = 0;
 
 function mediaDir(itemId: number): Directory {
@@ -128,7 +128,7 @@ async function cacheImagesForItem(
   if (item.feed_load_images === 0) return;
 
   const base = item.url ?? '';
-  const urls: Array<{ url: string; kind: MediaKind }> = [];
+  const urls: { url: string; kind: MediaKind }[] = [];
 
   if (item.image_url) {
     urls.push({

@@ -114,10 +114,9 @@ export default function ArticleScreen() {
   const [ttsModalOpen, setTtsModalOpen] = useState(false);
   const [ttsModalLang, setTtsModalLang] = useState('en');
   const [chromeVisible, setChromeVisible] = useState(true);
-  const chromeOpacity = useRef(new Animated.Value(1)).current;
+  const [chromeOpacity] = useState(() => new Animated.Value(1));
   const chromeVisibleRef = useRef(true);
   const activeIdRef = useRef(initialId);
-  chromeVisibleRef.current = chromeVisible;
   const currentRef = useRef<ArticlePaneData | null>(null);
   const higherRef = useRef<ArticlePaneData | null>(null);
   const lowerRef = useRef<ArticlePaneData | null>(null);
@@ -132,12 +131,15 @@ export default function ArticleScreen() {
     null
   );
   const webViewLoadedRef = useRef(false);
-  const webViewLoadWaitersRef = useRef<Array<(loaded: boolean) => void>>([]);
-  const webViewTextWaitersRef = useRef<Array<(text: string) => void>>([]);
+  const webViewLoadWaitersRef = useRef<((loaded: boolean) => void)[]>([]);
+  const webViewTextWaitersRef = useRef<((text: string) => void)[]>([]);
 
-  currentRef.current = current;
-  higherRef.current = higher;
-  lowerRef.current = lower;
+  useEffect(() => {
+    chromeVisibleRef.current = chromeVisible;
+    currentRef.current = current;
+    higherRef.current = higher;
+    lowerRef.current = lower;
+  }, [chromeVisible, current, higher, lower]);
 
   useEffect(() => {
     Animated.timing(chromeOpacity, {
@@ -175,6 +177,7 @@ export default function ArticleScreen() {
 
   const load = useCallback(
     async (id: number) => {
+      await Promise.resolve();
       const row = await getItem(db, id);
       if (!row) {
         setItem(null);
@@ -217,7 +220,14 @@ export default function ArticleScreen() {
 
   useEffect(() => {
     if (!Number.isFinite(initialId)) return;
-    void load(initialId);
+    let cancelled = false;
+    void (async () => {
+      await load(initialId);
+      if (cancelled) return;
+    })();
+    return () => {
+      cancelled = true;
+    };
     // Initial open only — adjacent advances must not remount via params.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db]);
@@ -592,7 +602,7 @@ export default function ArticleScreen() {
     if (!autoSpeakRef.current || !item || !current) return;
     if (item.id !== initialId) return;
     autoSpeakRef.current = false;
-    void startSpeech();
+    void Promise.resolve().then(() => startSpeech());
   }, [item, current, initialId, startSpeech]);
 
   useEffect(() => {
@@ -701,8 +711,7 @@ export default function ArticleScreen() {
     }, [
       item?.feed_title,
       ready,
-      position.current,
-      position.total,
+      position,
       canWeb,
       mode,
       colors.appBarText,

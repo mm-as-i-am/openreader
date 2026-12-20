@@ -49,12 +49,12 @@ export function MarkReadFab({ onMarkAllRead }: Props) {
 
   const reset = useCallback(() => {
     'worklet';
-    pressed.value = withTiming(0);
-    active.value = withTiming(0);
-    pulse.value = withTiming(1);
-    tx.value = withSpring(0);
-    ty.value = withSpring(0);
-    overTarget.value = 0;
+    pressed.set(withTiming(0));
+    active.set(withTiming(0));
+    pulse.set(withTiming(1));
+    tx.set(withSpring(0));
+    ty.set(withSpring(0));
+    overTarget.set(0);
   }, [active, overTarget, pressed, pulse, tx, ty]);
 
   const fire = useCallback(() => {
@@ -63,30 +63,28 @@ export function MarkReadFab({ onMarkAllRead }: Props) {
 
   const gesture = Gesture.Pan()
     .onBegin(() => {
-      pressed.value = 1;
+      pressed.set(1);
       runOnJS(hapticMarkReadClick)();
     })
     .onStart(() => {
-      active.value = withTiming(1);
-      pulse.value = withRepeat(
-        withTiming(1.18, { duration: 450 }),
-        -1,
-        true
+      active.set(withTiming(1));
+      pulse.set(
+        withRepeat(withTiming(1.18, { duration: 450 }), -1, true)
       );
-      tx.value = 0;
-      ty.value = 0;
+      tx.set(0);
+      ty.set(0);
     })
     .onUpdate((e) => {
-      tx.value = e.translationX;
-      ty.value = e.translationY;
+      tx.set(e.translationX);
+      ty.set(e.translationY);
       const targetX = left ? TARGET_OFFSET : -TARGET_OFFSET;
       const dx = e.translationX - targetX;
       const dy = e.translationY;
-      overTarget.value = Math.hypot(dx, dy) < HIT ? 1 : 0;
+      overTarget.set(Math.hypot(dx, dy) < HIT ? 1 : 0);
     })
     .onEnd(() => {
       runOnJS(hapticMarkReadDrop)();
-      if (overTarget.value) {
+      if (overTarget.get()) {
         runOnJS(fire)();
       }
       reset();
@@ -96,26 +94,26 @@ export function MarkReadFab({ onMarkAllRead }: Props) {
     });
 
   const homeStyle = useAnimatedStyle(() => ({
-    opacity: 1 - active.value,
-    transform: [{ scale: 1 - active.value * 0.15 }],
+    opacity: 1 - active.get(),
+    transform: [{ scale: 1 - active.get() * 0.15 }],
   }));
 
   const dragStyle = useAnimatedStyle(() => ({
-    opacity: active.value,
-    transform: [{ translateX: tx.value }, { translateY: ty.value }],
+    opacity: active.get(),
+    transform: [{ translateX: tx.get() }, { translateY: ty.get() }],
   }));
 
   const targetStyle = useAnimatedStyle(() => ({
-    opacity: pressed.value,
-    transform: [{ scale: 1 + overTarget.value * 0.12 }],
+    opacity: pressed.get(),
+    transform: [{ scale: 1 + overTarget.get() * 0.12 }],
   }));
 
   const dotsStyle = useAnimatedStyle(() => ({
-    opacity: active.value * 0.95,
+    opacity: active.get() * 0.95,
     transform: [
-      { translateX: tx.value },
-      { translateY: ty.value },
-      { scale: pulse.value },
+      { translateX: tx.get() },
+      { translateY: ty.get() },
+      { scale: pulse.get() },
     ],
   }));
 

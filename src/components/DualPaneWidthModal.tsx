@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -55,13 +55,18 @@ export function DualPaneWidthModal({ visible, value, onChange, onClose }: Props)
   const [draft, setDraft] = useState(String(value));
   const thumbX = useSharedValue(percentToX(value));
   const startX = useSharedValue(0);
-  const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  const [seen, setSeen] = useState({ visible, value });
+
+  if (visible && (seen.visible !== visible || seen.value !== value)) {
+    setSeen({ visible, value });
+    setDraft(String(value));
+  } else if (!visible && seen.visible) {
+    setSeen({ visible, value });
+  }
 
   useEffect(() => {
     if (!visible) return;
-    setDraft(String(value));
-    thumbX.value = percentToX(value);
+    thumbX.set(percentToX(value));
   }, [visible, value, thumbX]);
 
   const commitText = (raw: string) => {
@@ -72,22 +77,25 @@ export function DualPaneWidthModal({ visible, value, onChange, onClose }: Props)
     }
     const next = clampPercent(parsed);
     setDraft(String(next));
-    thumbX.value = percentToX(next);
+    thumbX.set(percentToX(next));
     onChange(next);
   };
 
   /** Stable JS-thread bridge: convert thumb X → percent off the UI worklet. */
-  const notifyFromX = useCallback((nextX: number) => {
-    const clamped = xToPercent(nextX);
-    setDraft(String(clamped));
-    onChangeRef.current(clamped);
-  }, []);
+  const notifyFromX = useCallback(
+    (nextX: number) => {
+      const clamped = xToPercent(nextX);
+      setDraft(String(clamped));
+      onChange(clamped);
+    },
+    [onChange]
+  );
 
   const stepBy = (delta: number) => {
     const current = clampPercent(Number.parseInt(draft, 10) || value);
     const next = clampPercent(current + delta);
     setDraft(String(next));
-    thumbX.value = percentToX(next);
+    thumbX.set(percentToX(next));
     onChange(next);
   };
 
@@ -96,21 +104,21 @@ export function DualPaneWidthModal({ visible, value, onChange, onClose }: Props)
       Gesture.Pan()
         .minDistance(0)
         .onStart(() => {
-          startX.value = thumbX.value;
+          startX.set(thumbX.get());
         })
         .onUpdate((e) => {
           const nextX = Math.min(
             TRACK_W - THUMB,
-            Math.max(0, startX.value + e.translationX)
+            Math.max(0, startX.get() + e.translationX)
           );
-          thumbX.value = nextX;
+          thumbX.set(nextX);
           runOnJS(notifyFromX)(nextX);
         }),
     [notifyFromX, startX, thumbX]
   );
 
   const thumbStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: thumbX.value }],
+    transform: [{ translateX: thumbX.get() }],
   }));
 
   const fillWidth = percentToX(Number(draft) || value) + THUMB / 2;

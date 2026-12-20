@@ -42,11 +42,11 @@ export function WebPullToRefresh({ refreshing, onRefresh, children }: Props) {
   const refreshingSv = useSharedValue(false);
 
   useEffect(() => {
-    refreshingSv.value = refreshing;
+    refreshingSv.set(refreshing);
     if (refreshing) {
-      pull.value = withSpring(56, { damping: 18, stiffness: 200 });
+      pull.set(withSpring(56, { damping: 18, stiffness: 200 }));
     } else {
-      pull.value = withSpring(0, { damping: 18, stiffness: 200 });
+      pull.set(withSpring(0, { damping: 18, stiffness: 200 }));
     }
   }, [refreshing, pull, refreshingSv]);
 
@@ -57,16 +57,16 @@ export function WebPullToRefresh({ refreshing, onRefresh, children }: Props) {
   const pan = Gesture.Pan()
     .manualActivation(true)
     .onTouchesDown((event) => {
-      touchStartY.value = event.allTouches[0]?.y ?? 0;
+      touchStartY.set(event.allTouches[0]?.y ?? 0);
     })
     .onTouchesMove((event, state) => {
       const y = event.allTouches[0]?.y ?? 0;
-      const dy = y - touchStartY.value;
-      if (refreshingSv.value) {
+      const dy = y - touchStartY.get();
+      if (refreshingSv.get()) {
         state.fail();
         return;
       }
-      if (scrollY.value > 1) {
+      if (scrollY.get() > 1) {
         state.fail();
         return;
       }
@@ -77,33 +77,34 @@ export function WebPullToRefresh({ refreshing, onRefresh, children }: Props) {
       }
     })
     .onUpdate((event) => {
-      if (refreshingSv.value || scrollY.value > 1) {
-        pull.value = refreshingSv.value ? 56 : 0;
+      if (refreshingSv.get() || scrollY.get() > 1) {
+        pull.set(refreshingSv.get() ? 56 : 0);
         return;
       }
-      pull.value =
+      pull.set(
         event.translationY > 0
           ? Math.min(event.translationY * 0.45, MAX_PULL)
-          : 0;
+          : 0
+      );
     })
     .onEnd(() => {
-      if (refreshingSv.value) return;
-      if (pull.value >= THRESHOLD) {
-        pull.value = withSpring(56, { damping: 18, stiffness: 200 });
+      if (refreshingSv.get()) return;
+      if (pull.get() >= THRESHOLD) {
+        pull.set(withSpring(56, { damping: 18, stiffness: 200 }));
         runOnJS(triggerRefresh)();
       } else {
-        pull.value = withSpring(0, { damping: 18, stiffness: 200 });
+        pull.set(withSpring(0, { damping: 18, stiffness: 200 }));
       }
     })
     .onFinalize(() => {
-      if (!refreshingSv.value && pull.value < THRESHOLD) {
-        pull.value = withSpring(0, { damping: 18, stiffness: 200 });
+      if (!refreshingSv.get() && pull.get() < THRESHOLD) {
+        pull.set(withSpring(0, { damping: 18, stiffness: 200 }));
       }
     });
 
   const indicatorStyle = useAnimatedStyle(() => ({
-    height: pull.value,
-    opacity: pull.value > 8 ? 1 : pull.value / 8,
+    height: pull.get(),
+    opacity: pull.get() > 8 ? 1 : pull.get() / 8,
   }));
 
   const child = Children.only(children);
@@ -114,7 +115,7 @@ export function WebPullToRefresh({ refreshing, onRefresh, children }: Props) {
   const list = cloneElement(child, {
     scrollEventThrottle: 16,
     onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      scrollY.value = event.nativeEvent.contentOffset.y;
+      scrollY.set(event.nativeEvent.contentOffset.y);
       child.props.onScroll?.(event);
     },
   });

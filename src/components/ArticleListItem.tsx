@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,7 +32,9 @@ export function ArticleListItem({
     detailed && loadRemoteImages && showImages && item.feed_load_images !== 0
       ? resolveImageUri(item.image_url, item.image_path)
       : null;
-  const [thumbFailed, setThumbFailed] = useState(false);
+  const thumbFailKey = `${item.id}:${showThumb ?? ''}`;
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+  const thumbFailed = failedKey === thumbFailKey;
   const step = listFontSizeStep;
   const highlightBg =
     highlighted
@@ -40,10 +42,6 @@ export function ArticleListItem({
         ? '#333333'
         : '#dddddd'
       : colors.surface;
-
-  useEffect(() => {
-    setThumbFailed(false);
-  }, [item.id, showThumb]);
 
   return (
     <Pressable
@@ -129,7 +127,7 @@ export function ArticleListItem({
             style={styles.thumb}
             contentFit="cover"
             cachePolicy={item.image_path ? 'none' : 'disk'}
-            onError={() => setThumbFailed(true)}
+            onError={() => setFailedKey(thumbFailKey)}
           />
         ) : null}
       </View>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArticleTagLabels } from '@/components/ArticleTagLabels';
@@ -28,17 +28,15 @@ export function ArticleGridItem({
     loadRemoteImages && showImages && item.feed_load_images !== 0
       ? resolveImageUri(item.image_url, item.image_path)
       : null;
-  const [imageFailed, setImageFailed] = useState(false);
+  const imageFailKey = `${item.id}:${uri ?? ''}`;
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+  const imageFailed = failedKey === imageFailKey;
   const step = listFontSizeStep;
   const tileBg = highlighted
     ? resolved === 'dark'
       ? '#333333'
       : '#dddddd'
     : colors.border;
-
-  useEffect(() => {
-    setImageFailed(false);
-  }, [item.id, uri]);
 
   return (
     <Pressable onPress={onPress} onLongPress={onLongPress} style={styles.cell}>
@@ -49,7 +47,7 @@ export function ArticleGridItem({
             style={styles.image}
             contentFit="cover"
             cachePolicy={item.image_path ? 'none' : 'disk'}
-            onError={() => setImageFailed(true)}
+            onError={() => setFailedKey(imageFailKey)}
           />
         ) : null}
         <View style={[styles.scrim, read && styles.scrimRead]} />

@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { migrate } from '@/db/schema';
@@ -23,15 +29,27 @@ function isAccessHandleError(error: Error): boolean {
  * SSR + hydrate (and Fast Refresh) can open a second handle and crash.
  * Mount the provider only after the client is ready, and remount on that error.
  */
+function subscribeNoop() {
+  return () => {};
+}
+
+function getClientReadySnapshot() {
+  return true;
+}
+
+function getServerReadySnapshot() {
+  return Platform.OS !== 'web';
+}
+
 export function ClientSqliteProvider({ children }: Props) {
-  const [clientReady, setClientReady] = useState(Platform.OS !== 'web');
+  const clientReady = useSyncExternalStore(
+    subscribeNoop,
+    getClientReadySnapshot,
+    getServerReadySnapshot
+  );
   const [instanceKey, setInstanceKey] = useState(0);
   const [fatal, setFatal] = useState<string | null>(null);
   const retryScheduled = useRef(false);
-
-  useEffect(() => {
-    setClientReady(true);
-  }, []);
 
   const onError = useCallback((error: Error) => {
     if (Platform.OS === 'web' && isAccessHandleError(error)) {
