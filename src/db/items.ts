@@ -371,6 +371,12 @@ export async function upsertItems(
           existing.id
         );
       } else {
+        const cleaned = await db.getFirstAsync<{ guid: string }>(
+          `SELECT guid FROM cleaned_items WHERE feed_id = ? AND guid = ?`,
+          feedId,
+          item.guid
+        );
+        if (cleaned) continue;
         await db.runAsync(
           `INSERT INTO items (
             feed_id, guid, title, url, author, summary, content, image_url, published_at
@@ -440,7 +446,12 @@ export async function setItemRead(
     id
   );
   if (!item || Boolean(item.is_read) === isRead) return;
-  await db.runAsync(`UPDATE items SET is_read = ? WHERE id = ?`, isRead ? 1 : 0, id);
+  await db.runAsync(
+    `UPDATE items SET is_read = ?, read_at = ? WHERE id = ?`,
+    isRead ? 1 : 0,
+    isRead ? Date.now() : null,
+    id
+  );
   await recountUnread(db, item.feed_id);
 }
 
@@ -482,12 +493,20 @@ export async function markAllRead(
     ...(feedId != null ? [feedId] : [])
   );
 
+  const readAt = Date.now();
   await db.withTransactionAsync(async () => {
     if (feedId != null) {
-      await db.runAsync(`UPDATE items SET is_read = 1 WHERE feed_id = ? AND is_read = 0`, feedId);
+      await db.runAsync(
+        `UPDATE items SET is_read = 1, read_at = ? WHERE feed_id = ? AND is_read = 0`,
+        readAt,
+        feedId
+      );
       await recountUnread(db, feedId);
     } else {
-      await db.runAsync(`UPDATE items SET is_read = 1 WHERE is_read = 0`);
+      await db.runAsync(
+        `UPDATE items SET is_read = 1, read_at = ? WHERE is_read = 0`,
+        readAt
+      );
       await db.runAsync(`UPDATE feeds SET unread_count = 0`);
     }
   });
@@ -503,7 +522,10 @@ export async function markAllUnread(
   feedId: number
 ): Promise<void> {
   await db.withTransactionAsync(async () => {
-    await db.runAsync(`UPDATE items SET is_read = 0 WHERE feed_id = ? AND is_read = 1`, feedId);
+    await db.runAsync(
+      `UPDATE items SET is_read = 0, read_at = NULL WHERE feed_id = ? AND is_read = 1`,
+      feedId
+    );
     await recountUnread(db, feedId);
   });
 }
@@ -592,9 +614,10 @@ export async function markTagRead(
 
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `UPDATE items SET is_read = 1
+      `UPDATE items SET is_read = 1, read_at = ?
        WHERE is_read = 0
          AND id IN (SELECT item_id FROM item_tags WHERE tag_id = ?)`,
+      Date.now(),
       tagId
     );
     await recountFeeds(
@@ -618,7 +641,7 @@ export async function markTagUnread(
 
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `UPDATE items SET is_read = 0
+      `UPDATE items SET is_read = 0, read_at = NULL
        WHERE is_read = 1
          AND id IN (SELECT item_id FROM item_tags WHERE tag_id = ?)`,
       tagId
@@ -637,7 +660,8 @@ export async function markStarredRead(db: SQLiteDatabase): Promise<void> {
 
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `UPDATE items SET is_read = 1 WHERE is_starred = 1 AND is_read = 0`
+      `UPDATE items SET is_read = 1, read_at = ? WHERE is_starred = 1 AND is_read = 0`,
+      Date.now()
     );
     await recountFeeds(
       db,
@@ -653,7 +677,7 @@ export async function markStarredUnread(db: SQLiteDatabase): Promise<void> {
 
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `UPDATE items SET is_read = 0 WHERE is_starred = 1 AND is_read = 1`
+      `UPDATE items SET is_read = 0, read_at = NULL WHERE is_starred = 1 AND is_read = 1`
     );
     await recountFeeds(
       db,

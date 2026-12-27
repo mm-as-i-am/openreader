@@ -32,13 +32,20 @@ async function deleteMatching(
   whereSql: string,
   params: (string | number)[]
 ): Promise<void> {
-  const rows = await db.getAllAsync<{ id: number; feed_id: number }>(
-    `SELECT id, feed_id FROM items WHERE ${whereSql}`,
+  const rows = await db.getAllAsync<{ id: number; feed_id: number; guid: string }>(
+    `SELECT id, feed_id, guid FROM items WHERE ${whereSql}`,
     ...params
   );
   if (!rows.length) return;
   const ids = rows.map((r) => r.id);
   await purgeItemCaches(db, ids);
+  for (const row of rows) {
+    await db.runAsync(
+      `INSERT OR IGNORE INTO cleaned_items (feed_id, guid) VALUES (?, ?)`,
+      row.feed_id,
+      row.guid
+    );
+  }
   await db.runAsync(
     `DELETE FROM items WHERE id IN (${ids.map(() => '?').join(',')})`,
     ...ids
@@ -67,7 +74,7 @@ export async function runArticleCleanup(
     const cutoff = now - readMs;
     await deleteMatching(
       db,
-      `is_read = 1 ${starredClause} AND COALESCE(published_at, 0) < ?`,
+      `is_read = 1 ${starredClause} AND COALESCE(read_at, 0) < ?`,
       [cutoff]
     );
   }

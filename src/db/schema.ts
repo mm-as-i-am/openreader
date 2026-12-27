@@ -41,6 +41,7 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
       published_at INTEGER,
       is_read INTEGER NOT NULL DEFAULT 0,
       is_starred INTEGER NOT NULL DEFAULT 0,
+      read_at INTEGER,
       UNIQUE (feed_id, guid),
       FOREIGN KEY (feed_id) REFERENCES feeds(id) ON DELETE CASCADE
     );
@@ -100,6 +101,13 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
 
     CREATE INDEX IF NOT EXISTS idx_automation_tags_tag
       ON automation_tags (tag_id);
+
+    CREATE TABLE IF NOT EXISTS cleaned_items (
+      feed_id INTEGER NOT NULL,
+      guid TEXT NOT NULL,
+      PRIMARY KEY (feed_id, guid),
+      FOREIGN KEY (feed_id) REFERENCES feeds(id) ON DELETE CASCADE
+    );
   `);
 
   const cols = await db.getAllAsync<{ name: string }>(`PRAGMA table_info(feeds)`);
@@ -151,6 +159,22 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
   if (!itemColNames.has('offline_html')) {
     await db.execAsync(`ALTER TABLE items ADD COLUMN offline_html TEXT`);
   }
+  if (!itemColNames.has('read_at')) {
+    await db.execAsync(`ALTER TABLE items ADD COLUMN read_at INTEGER`);
+    await db.runAsync(
+      `UPDATE items SET read_at = ? WHERE is_read = 1 AND read_at IS NULL`,
+      Date.now()
+    );
+  }
+
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS cleaned_items (
+      feed_id INTEGER NOT NULL,
+      guid TEXT NOT NULL,
+      PRIMARY KEY (feed_id, guid),
+      FOREIGN KEY (feed_id) REFERENCES feeds(id) ON DELETE CASCADE
+    );
+  `);
 
   const automationCols = await db.getAllAsync<{ name: string }>(
     `PRAGMA table_info(automations)`
