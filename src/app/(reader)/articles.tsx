@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Linking,
   Platform,
   Pressable,
   RefreshControl,
@@ -93,6 +94,7 @@ export default function ArticlesScreen() {
   const [editFeed, setEditFeed] = useState<Feed | null>(null);
   const { runDelete, modalProps: deleteModalProps } = useDeleteFeedsProgress();
   const [feedShowImages, setFeedShowImages] = useState(true);
+  const [siteUrl, setSiteUrl] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(Boolean(trimmedSearchQuery(routeQuery)));
   const [searchQuery, setSearchQuery] = useState(routeQuery);
   const [appliedQuery, setAppliedQuery] = useState(initialQuery);
@@ -124,15 +126,19 @@ export default function ArticlesScreen() {
   const refreshTitle = useCallback(async () => {
     if (starredOnly) {
       setTitle(t('starredArticles'));
+      setSiteUrl(null);
     } else if (tagFilter) {
       const tag = await getTag(db, tagId);
       setTitle(tag?.name ?? t('tags'));
+      setSiteUrl(null);
     } else if (feedId != null) {
       const feed = await getFeed(db, feedId);
       setTitle(feed?.title ?? t('allArticles'));
       setFeedShowImages(feed ? feed.load_images !== 0 : true);
+      setSiteUrl(feed?.site_url ?? null);
     } else {
       setTitle(t('allArticles'));
+      setSiteUrl(null);
     }
   }, [db, feedId, starredOnly, tagFilter, tagId, t]);
 
@@ -478,6 +484,15 @@ export default function ArticlesScreen() {
                 setSearchOpen(true);
               }}
             />
+            {feedId != null && siteUrl && isHttpUrl(siteUrl) ? (
+              <AppBarIconButton
+                name="globe-outline"
+                accessibilityLabel={t('openInBrowser')}
+                onPress={() => {
+                  void Linking.openURL(siteUrl.trim());
+                }}
+              />
+            ) : null}
             <AppBarIconButton
               name="ellipsis-vertical"
               onPress={() => {
@@ -496,6 +511,9 @@ export default function ArticlesScreen() {
       onRefresh,
       refreshing,
       setChrome,
+      feedId,
+      siteUrl,
+      t,
     ])
   );
 

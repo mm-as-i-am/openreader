@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
+  Linking,
   Platform,
   Pressable,
   RefreshControl,
@@ -60,6 +61,7 @@ import { listLineWidth } from '@/theme/hairline';
 import { confirmAction } from '@/utils/confirm';
 import { hapticContextMenu } from '@/utils/haptics';
 import { isSearchQueryTooShort, trimmedSearchQuery } from '@/utils/searchQuery';
+import { isHttpUrl } from '@/utils/urls';
 
 export default function SubscriptionsScreen() {
   const db = useSQLiteContext();
@@ -318,6 +320,10 @@ export default function SubscriptionsScreen() {
 
   const allMuted = allUnread === 0;
   const starredMuted = starredCount === 0;
+  const dualPaneSiteUrl =
+    dualPaneFeedId != null
+      ? (feeds.find((feed) => feed.id === dualPaneFeedId)?.site_url ?? null)
+      : null;
   const allSelected = dualPane && showAllArticles && dualPaneFeedId == null;
   const selectBg = (on: boolean) =>
     on ? (resolved === 'dark' ? '#333333' : '#dddddd') : colors.surface;
@@ -578,6 +584,18 @@ export default function SubscriptionsScreen() {
                   setSearchOpen(true);
                 }}
               />
+              {dualPane &&
+              dualPaneFeedId != null &&
+              dualPaneSiteUrl &&
+              isHttpUrl(dualPaneSiteUrl) ? (
+                <AppBarIconButton
+                  name="globe-outline"
+                  accessibilityLabel={t('openInBrowser')}
+                  onPress={() => {
+                    void Linking.openURL(dualPaneSiteUrl.trim());
+                  }}
+                />
+              ) : null}
               <AppBarIconButton
                 name="ellipsis-vertical"
                 onPress={() => {
