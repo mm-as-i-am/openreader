@@ -179,6 +179,7 @@ export function ArticlesListPane({ feedId }: Props) {
       return (
         <ArticleCardItem
           item={item}
+          showFeedTitle={false}
           highlighted={highlighted}
           onPress={() => openArticle(item.id)}
           onLongPress={onLongPress}
@@ -189,6 +190,7 @@ export function ArticlesListPane({ feedId }: Props) {
       <ArticleListItem
         item={item}
         detailed={detailedList}
+        showFeedTitle={false}
         highlighted={highlighted}
         onPress={() => openArticle(item.id)}
         onLongPress={onLongPress}

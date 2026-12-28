@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ArticleTagLabels } from '@/components/ArticleTagLabels';
 import { usePrefs } from '@/context/PrefsContext';
@@ -13,6 +13,7 @@ import { decodeHtmlEntities } from '@/utils/text';
 type Props = {
   item: ItemListRow;
   detailed: boolean;
+  showFeedTitle?: boolean;
   highlighted?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
@@ -21,6 +22,7 @@ type Props = {
 export function ArticleListItem({
   item,
   detailed,
+  showFeedTitle = true,
   highlighted = false,
   onPress,
   onLongPress,
@@ -28,6 +30,7 @@ export function ArticleListItem({
   const { colors, resolved } = useTheme();
   const { showImages, loadRemoteImages, listFontSizeStep } = usePrefs();
   const read = item.is_read !== 0;
+  const starred = item.is_starred !== 0;
   const showThumb =
     detailed && loadRemoteImages && showImages && item.feed_load_images !== 0
       ? resolveImageUri(item.image_url, item.image_path)
@@ -35,6 +38,8 @@ export function ArticleListItem({
   const thumbFailKey = `${item.id}:${showThumb ?? ''}`;
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const thumbFailed = failedKey === thumbFailKey;
+  const thumbUri = showThumb && !thumbFailed ? showThumb : null;
+  const summary = detailed && item.summary ? item.summary : null;
   const step = listFontSizeStep;
   const highlightBg =
     highlighted
@@ -42,6 +47,66 @@ export function ArticleListItem({
         ? '#333333'
         : '#dddddd'
       : colors.surface;
+  const dateColor = read ? colors.textMuted : colors.primary;
+  const dateLabel = formatRelativeDate(item.published_at);
+
+  const title = (
+    <View style={[styles.titleBlock, webBlock]}>
+      <Text
+        style={[
+          styles.title,
+          webInline,
+          {
+            color: read ? colors.textMuted : colors.text,
+            fontWeight: read ? '400' : '700',
+            fontSize: 16 + step,
+            lineHeight: 16 + step,
+          },
+        ]}
+        numberOfLines={detailed ? 3 : 2}
+      >
+        {starred ? (
+          <Text>
+            <Ionicons name="star" size={16} color={colors.accent} />
+            {' '}
+          </Text>
+        ) : null}
+        {decodeHtmlEntities(item.title)}
+      </Text>
+    </View>
+  );
+
+  const summaryText = summary ? (
+    <Text
+      style={[
+        styles.summary,
+        {
+          color: read ? colors.textMuted : colors.textSecondary,
+          fontSize: 14 + step,
+          lineHeight: 20 + step,
+        },
+      ]}
+      numberOfLines={3}
+    >
+      {summary}
+    </Text>
+  ) : null;
+
+  const dateText = (
+    <Text style={[styles.time, { color: dateColor, fontSize: 12 + step }]}>
+      {dateLabel}
+    </Text>
+  );
+
+  const thumb = thumbUri ? (
+    <Image
+      source={{ uri: thumbUri }}
+      style={styles.thumb}
+      contentFit="cover"
+      cachePolicy={item.image_path ? 'none' : 'disk'}
+      onError={() => setFailedKey(thumbFailKey)}
+    />
+  ) : null;
 
   return (
     <Pressable
@@ -52,122 +117,100 @@ export function ArticleListItem({
         { backgroundColor: highlightBg, borderBottomColor: colors.border },
       ]}
     >
-      <View style={styles.meta}>
-        <Ionicons
-          name={item.is_starred ? 'star' : 'star-outline'}
-          size={16}
-          color={item.is_starred ? colors.accent : colors.textMuted}
-        />
-        {!read ? (
-          <View style={[styles.dot, { backgroundColor: colors.unreadDot }]} />
-        ) : (
-          <View style={styles.dotSpacer} />
-        )}
-        <Text
-          style={[
-            styles.source,
-            {
-              color: read ? colors.textMuted : colors.textSecondary,
-              fontSize: 12 + step,
-            },
-          ]}
-          numberOfLines={1}
-        >
-          {item.feed_title}
-        </Text>
-        <Text
-          style={[
-            styles.time,
-            { color: read ? colors.textMuted : colors.primary, fontSize: 12 + step },
-          ]}
-        >
-          {formatRelativeDate(item.published_at)}
-        </Text>
-      </View>
-      <View style={styles.body}>
-        <View style={styles.textCol}>
+      {showFeedTitle ? (
+        <View style={[styles.meta, thumb ? styles.metaThumb : null]}>
           <Text
             style={[
-              styles.title,
+              styles.source,
               {
-                color: read ? colors.textMuted : colors.text,
-                fontWeight: read ? '400' : '700',
-                fontSize: 16 + step,
-                lineHeight: 22 + step,
+                color: read ? colors.textMuted : colors.textSecondary,
+                fontSize: 12 + step,
               },
             ]}
-            numberOfLines={detailed ? 3 : 2}
+            numberOfLines={1}
           >
-            {decodeHtmlEntities(item.title)}
+            {item.feed_title}
           </Text>
-          {detailed && item.summary ? (
-            <Text
-              style={[
-                styles.summary,
-                {
-                  color: read ? colors.textMuted : colors.textSecondary,
-                  fontSize: 14 + step,
-                  lineHeight: 20 + step,
-                },
-              ]}
-              numberOfLines={3}
-            >
-              {item.summary}
-            </Text>
-          ) : null}
-          <ArticleTagLabels
-            names={item.tag_names}
-            color={read ? colors.textMuted : colors.textSecondary}
-            fontSize={11 + step}
-          />
+          {dateText}
         </View>
-        {showThumb && !thumbFailed ? (
-          <Image
-            source={{ uri: showThumb }}
-            style={styles.thumb}
-            contentFit="cover"
-            cachePolicy={item.image_path ? 'none' : 'disk'}
-            onError={() => setFailedKey(thumbFailKey)}
-          />
-        ) : null}
-      </View>
+      ) : null}
+      {thumb ? (
+        <View style={styles.splitRow}>
+          <View style={styles.splitLeft}>
+            {title}
+            {summaryText}
+          </View>
+          <View style={styles.splitRight}>
+            {!showFeedTitle ? dateText : null}
+            {thumb}
+          </View>
+        </View>
+      ) : (
+        <>
+          <View style={styles.titleRow}>
+            {title}
+            {!showFeedTitle ? dateText : null}
+          </View>
+          {summaryText ? <View style={styles.body}>{summaryText}</View> : null}
+        </>
+      )}
+      <ArticleTagLabels
+        names={item.tag_names}
+        color={read ? colors.textMuted : colors.textSecondary}
+        fontSize={11 + step}
+      />
     </Pressable>
   );
 }
+
+const webBlock = Platform.OS === 'web' ? ({ display: 'block' } as object) : null;
+const webInline = Platform.OS === 'web' ? ({ display: 'inline' } as object) : null;
 
 const styles = StyleSheet.create({
   row: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 10,
   },
   meta: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 6,
+    gap: 8,
+    marginBottom: 4,
   },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  dotSpacer: {
-    width: 8,
-    height: 8,
+  metaThumb: {
+    marginBottom: 8,
   },
   source: {
     flex: 1,
   },
-  time: {},
-  body: {
+  titleRow: {
     flexDirection: 'row',
-    gap: 12,
+    alignItems: 'flex-start',
+    gap: 8,
   },
-  textCol: {
+  titleBlock: {
     flex: 1,
   },
   title: {},
+  time: {
+    flexShrink: 0,
+  },
+  splitRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  splitLeft: {
+    flex: 1,
+  },
+  splitRight: {
+    alignItems: 'flex-end',
+    gap: 8,
+  },
+  body: {
+    marginTop: 4,
+  },
   summary: {
     marginTop: 4,
   },

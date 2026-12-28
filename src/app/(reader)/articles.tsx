@@ -418,6 +418,7 @@ export default function ArticlesScreen() {
         return (
           <ArticleCardItem
             item={item}
+            showFeedTitle={feedId == null}
             highlighted={highlighted}
             onPress={() => openArticle(item.id)}
             onLongPress={onLongPress}
@@ -428,13 +429,14 @@ export default function ArticlesScreen() {
         <ArticleListItem
           item={item}
           detailed={detailedList}
+          showFeedTitle={feedId == null}
           highlighted={highlighted}
           onPress={() => openArticle(item.id)}
           onLongPress={onLongPress}
         />
       );
     },
-    [viewMode, detailedList, openArticle, longPressItem]
+    [viewMode, detailedList, openArticle, longPressItem, feedId]
   );
 
   const onUnreadOnlyChange = useCallback(
