@@ -20,6 +20,7 @@ type Props = {
   feedShowImages?: boolean;
   onToggleFeedShowImages?: () => void;
   onOpenInBrowser?: () => void;
+  onHeaderItems?: () => void;
 };
 
 export function ListOverflowMenu({
@@ -32,6 +33,7 @@ export function ListOverflowMenu({
   feedShowImages,
   onToggleFeedShowImages,
   onOpenInBrowser,
+  onHeaderItems,
 }: Props) {
   const { t } = useLocale();
   const { colors } = useTheme();
@@ -109,6 +111,17 @@ export function ListOverflowMenu({
                 variant="surface"
               />
             </View>
+          ) : null}
+          {onHeaderItems ? (
+            <Pressable
+              style={styles.row}
+              onPress={() => {
+                onClose();
+                onHeaderItems();
+              }}
+            >
+              <Text style={[styles.label, { color: colors.text }]}>{t('headerItems')}</Text>
+            </Pressable>
           ) : null}
           {onOpenInBrowser ? (
             <Pressable

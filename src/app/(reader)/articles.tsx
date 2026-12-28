@@ -25,6 +25,7 @@ import { ArticleLongPressMenu } from '@/components/ArticleLongPressMenu';
 import { ArticlesFilterPanel } from '@/components/ArticlesFilterPanel';
 import { DeleteFeedsModal, useDeleteFeedsProgress } from '@/components/DeleteFeedsModal';
 import { FeedEditModal } from '@/components/FeedEditModal';
+import { HeaderItemsModal } from '@/components/HeaderItemsModal';
 import { AppSwitch } from '@/components/AppSwitch';
 import { AutomationCreateFab } from '@/components/AutomationCreateFab';
 import { EphemeralToast } from '@/components/EphemeralToast';
@@ -68,6 +69,10 @@ export default function ArticlesScreen() {
     groupByFeed,
     markReadOnScroll,
     viewMode,
+    headerShowUnreadOnly,
+    headerShowRefresh,
+    headerShowSearch,
+    headerShowOpenInBrowser,
   } = usePrefs();
   const params = useLocalSearchParams<{
     feedId?: string;
@@ -91,6 +96,7 @@ export default function ArticlesScreen() {
   const [hasMore, setHasMore] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [headerItemsOpen, setHeaderItemsOpen] = useState(false);
   const [editFeed, setEditFeed] = useState<Feed | null>(null);
   const { runDelete, modalProps: deleteModalProps } = useDeleteFeedsProgress();
   const [feedShowImages, setFeedShowImages] = useState(true);
@@ -471,22 +477,31 @@ export default function ArticlesScreen() {
         titleStyle: styles.listTitle,
         right: (
           <>
-            <AppSwitch value={unreadOnly} onValueChange={onUnreadOnlyChange} />
-            <AppBarIconButton
-              name="refresh"
-              onPress={() => void onRefresh()}
-              spinning={refreshing}
-              disabled={refreshing}
-            />
-            <AppBarIconButton
-              name="search"
-              onPress={() => {
-                setFiltersOpen(false);
-                setMenuOpen(false);
-                setSearchOpen(true);
-              }}
-            />
-            {feedId != null && siteUrl && isHttpUrl(siteUrl) ? (
+            {feedId == null || headerShowUnreadOnly ? (
+              <AppSwitch value={unreadOnly} onValueChange={onUnreadOnlyChange} />
+            ) : null}
+            {feedId == null || headerShowRefresh ? (
+              <AppBarIconButton
+                name="refresh"
+                onPress={() => void onRefresh()}
+                spinning={refreshing}
+                disabled={refreshing}
+              />
+            ) : null}
+            {feedId == null || headerShowSearch ? (
+              <AppBarIconButton
+                name="search"
+                onPress={() => {
+                  setFiltersOpen(false);
+                  setMenuOpen(false);
+                  setSearchOpen(true);
+                }}
+              />
+            ) : null}
+            {feedId != null &&
+            headerShowOpenInBrowser &&
+            siteUrl &&
+            isHttpUrl(siteUrl) ? (
               <AppBarIconButton
                 name="globe-outline"
                 accessibilityLabel={t('openInBrowser')}
@@ -516,6 +531,10 @@ export default function ArticlesScreen() {
       feedId,
       siteUrl,
       t,
+      headerShowUnreadOnly,
+      headerShowRefresh,
+      headerShowSearch,
+      headerShowOpenInBrowser,
     ])
   );
 
@@ -668,6 +687,9 @@ export default function ArticlesScreen() {
               }
             : undefined
         }
+        onHeaderItems={
+          feedId != null ? () => setHeaderItemsOpen(true) : undefined
+        }
         onOpenInBrowser={
           feedId != null && siteUrl && isHttpUrl(siteUrl)
             ? () => {
@@ -685,6 +707,11 @@ export default function ArticlesScreen() {
               }
             : undefined
         }
+      />
+
+      <HeaderItemsModal
+        visible={headerItemsOpen}
+        onClose={() => setHeaderItemsOpen(false)}
       />
 
       <FeedEditModal

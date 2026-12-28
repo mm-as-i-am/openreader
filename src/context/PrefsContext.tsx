@@ -74,6 +74,11 @@ export type Prefs = {
   showStarredArticles: boolean;
   showTags: boolean;
 
+  headerShowUnreadOnly: boolean;
+  headerShowRefresh: boolean;
+  headerShowSearch: boolean;
+  headerShowOpenInBrowser: boolean;
+
   markReadFabSide: MarkReadFabSide;
   markReadConfirm: boolean;
   articleViewFormat: ArticleViewFormat;
@@ -123,6 +128,10 @@ type PrefsContextValue = Prefs & {
   setShowAllArticles: (value: boolean) => void;
   setShowStarredArticles: (value: boolean) => void;
   setShowTags: (value: boolean) => void;
+  setHeaderShowUnreadOnly: (value: boolean) => void;
+  setHeaderShowRefresh: (value: boolean) => void;
+  setHeaderShowSearch: (value: boolean) => void;
+  setHeaderShowOpenInBrowser: (value: boolean) => void;
   setMarkReadFabSide: (value: MarkReadFabSide) => void;
   setMarkReadConfirm: (value: boolean) => void;
   setArticleViewFormat: (value: ArticleViewFormat) => void;
@@ -183,6 +192,11 @@ export const prefsDefaults: Prefs = {
   showAllArticles: true,
   showStarredArticles: true,
   showTags: false,
+
+  headerShowUnreadOnly: true,
+  headerShowRefresh: true,
+  headerShowSearch: true,
+  headerShowOpenInBrowser: true,
 
   markReadFabSide: 'right',
   markReadConfirm: false,
@@ -288,6 +302,12 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
       setShowStarredArticles: (value: boolean) =>
         patch({ showStarredArticles: value }),
       setShowTags: (value: boolean) => patch({ showTags: value }),
+      setHeaderShowUnreadOnly: (value: boolean) =>
+        patch({ headerShowUnreadOnly: value }),
+      setHeaderShowRefresh: (value: boolean) => patch({ headerShowRefresh: value }),
+      setHeaderShowSearch: (value: boolean) => patch({ headerShowSearch: value }),
+      setHeaderShowOpenInBrowser: (value: boolean) =>
+        patch({ headerShowOpenInBrowser: value }),
       setMarkReadFabSide: (value: MarkReadFabSide) => patch({ markReadFabSide: value }),
       setMarkReadConfirm: (value: boolean) => patch({ markReadConfirm: value }),
       setArticleViewFormat: (value: ArticleViewFormat) =>

@@ -18,6 +18,7 @@ import { AppBar, AppBarIconButton } from '@/components/AppBar';
 import { ArticlesFilterPanel } from '@/components/ArticlesFilterPanel';
 import { ArticlesListPane } from '@/components/ArticlesListPane';
 import { DualPaneWidthModal } from '@/components/DualPaneWidthModal';
+import { HeaderItemsModal } from '@/components/HeaderItemsModal';
 import { DeleteFeedsModal, useDeleteFeedsProgress } from '@/components/DeleteFeedsModal';
 import { FeedEditModal } from '@/components/FeedEditModal';
 import { FeedListRow } from '@/components/FeedListRow';
@@ -86,6 +87,10 @@ export default function SubscriptionsScreen() {
     showAllArticles,
     showStarredArticles,
     showTags,
+    headerShowUnreadOnly,
+    headerShowRefresh,
+    headerShowSearch,
+    headerShowOpenInBrowser,
     ready,
     introCompleted,
   } = usePrefs();
@@ -110,6 +115,7 @@ export default function SubscriptionsScreen() {
   const [editTag, setEditTag] = useState<AssignedTag | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [headerItemsOpen, setHeaderItemsOpen] = useState(false);
   const [subsMenuOpen, setSubsMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -325,6 +331,7 @@ export default function SubscriptionsScreen() {
       ? (feeds.find((feed) => feed.id === dualPaneFeedId)?.site_url ?? null)
       : null;
   const allSelected = dualPane && showAllArticles && dualPaneFeedId == null;
+  const dualPaneFeedView = dualPane && dualPaneFeedId != null;
   const selectBg = (on: boolean) =>
     on ? (resolved === 'dark' ? '#333333' : '#dddddd') : colors.surface;
 
@@ -568,24 +575,30 @@ export default function SubscriptionsScreen() {
                   </Text>
                 </Pressable>
               ) : null}
-              <AppSwitch value={unreadOnly} onValueChange={onUnreadOnlyChange} />
-              <AppBarIconButton
-                name="refresh"
-                onPress={() => void onRefresh()}
-                spinning={refreshing}
-                disabled={refreshing}
-              />
-              <AppBarIconButton
-                name="search"
-                onPress={() => {
-                  setFiltersOpen(false);
-                  setMenuOpen(false);
-                  setSubsMenuOpen(false);
-                  setSearchOpen(true);
-                }}
-              />
-              {dualPane &&
-              dualPaneFeedId != null &&
+              {!dualPaneFeedView || headerShowUnreadOnly ? (
+                <AppSwitch value={unreadOnly} onValueChange={onUnreadOnlyChange} />
+              ) : null}
+              {!dualPaneFeedView || headerShowRefresh ? (
+                <AppBarIconButton
+                  name="refresh"
+                  onPress={() => void onRefresh()}
+                  spinning={refreshing}
+                  disabled={refreshing}
+                />
+              ) : null}
+              {!dualPaneFeedView || headerShowSearch ? (
+                <AppBarIconButton
+                  name="search"
+                  onPress={() => {
+                    setFiltersOpen(false);
+                    setMenuOpen(false);
+                    setSubsMenuOpen(false);
+                    setSearchOpen(true);
+                  }}
+                />
+              ) : null}
+              {dualPaneFeedView &&
+              headerShowOpenInBrowser &&
               dualPaneSiteUrl &&
               isHttpUrl(dualPaneSiteUrl) ? (
                 <AppBarIconButton
@@ -712,6 +725,9 @@ export default function SubscriptionsScreen() {
         visible={menuOpen}
         onClose={() => setMenuOpen(false)}
         showAutoSync
+        onHeaderItems={
+          dualPaneFeedView ? () => setHeaderItemsOpen(true) : undefined
+        }
         onOpenInBrowser={
           dualPane &&
           dualPaneFeedId != null &&
@@ -780,6 +796,11 @@ export default function SubscriptionsScreen() {
         value={dualPaneLeftPercent}
         onChange={setDualPaneLeftPercent}
         onClose={() => setPaneWidthOpen(false)}
+      />
+
+      <HeaderItemsModal
+        visible={headerItemsOpen}
+        onClose={() => setHeaderItemsOpen(false)}
       />
 
       <FeedEditModal
