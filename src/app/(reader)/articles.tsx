@@ -668,6 +668,13 @@ export default function ArticlesScreen() {
               }
             : undefined
         }
+        onOpenInBrowser={
+          feedId != null && siteUrl && isHttpUrl(siteUrl)
+            ? () => {
+                void Linking.openURL(siteUrl.trim());
+              }
+            : undefined
+        }
         onEditFeed={
           feedId != null
             ? () => {

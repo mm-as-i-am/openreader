@@ -712,6 +712,16 @@ export default function SubscriptionsScreen() {
         visible={menuOpen}
         onClose={() => setMenuOpen(false)}
         showAutoSync
+        onOpenInBrowser={
+          dualPane &&
+          dualPaneFeedId != null &&
+          dualPaneSiteUrl &&
+          isHttpUrl(dualPaneSiteUrl)
+            ? () => {
+                void Linking.openURL(dualPaneSiteUrl.trim());
+              }
+            : undefined
+        }
       />
 
       <FeedLongPressMenu

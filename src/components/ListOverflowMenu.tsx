@@ -19,6 +19,7 @@ type Props = {
   /** When set with onToggleFeedShowImages, the checkbox is this feed's load_images flag. */
   feedShowImages?: boolean;
   onToggleFeedShowImages?: () => void;
+  onOpenInBrowser?: () => void;
 };
 
 export function ListOverflowMenu({
@@ -30,6 +31,7 @@ export function ListOverflowMenu({
   showImagesToggle,
   feedShowImages,
   onToggleFeedShowImages,
+  onOpenInBrowser,
 }: Props) {
   const { t } = useLocale();
   const { colors } = useTheme();
@@ -107,6 +109,17 @@ export function ListOverflowMenu({
                 variant="surface"
               />
             </View>
+          ) : null}
+          {onOpenInBrowser ? (
+            <Pressable
+              style={styles.row}
+              onPress={() => {
+                onClose();
+                onOpenInBrowser();
+              }}
+            >
+              <Text style={[styles.label, { color: colors.text }]}>{t('openInBrowser')}</Text>
+            </Pressable>
           ) : null}
           {onEditFeed ? (
             <Pressable
