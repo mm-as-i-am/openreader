@@ -14,6 +14,7 @@ export default {
   search: 'Search',
   searchArticles: 'Search articles',
   searchPlaceholder: 'Search titles and content. Spaces keep a phrase, + searches separately',
+  searchInThisFeed: 'Search in this feed',
   subscribe: 'Subscribe',
   subscribed: 'Subscribed',
   refresh: 'Refresh',

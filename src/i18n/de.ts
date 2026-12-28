@@ -14,6 +14,7 @@ export default {
   search: 'Suchen',
   searchArticles: 'Artikel suchen',
   searchPlaceholder: 'Titel und Inhalt durchsuchen. Leerzeichen behalten eine Phrase, + sucht getrennt',
+  searchInThisFeed: 'In diesem Feed suchen',
   subscribe: 'Abonnieren',
   subscribed: 'Abonniert',
   refresh: 'Aktualisieren',

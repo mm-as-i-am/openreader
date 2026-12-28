@@ -17,9 +17,16 @@ type Props = {
   onChangeText: (text: string) => void;
   onClose: () => void;
   onSubmit: () => void;
+  placeholder?: string;
 };
 
-export function SearchHeader({ value, onChangeText, onClose, onSubmit }: Props) {
+export function SearchHeader({
+  value,
+  onChangeText,
+  onClose,
+  onSubmit,
+  placeholder,
+}: Props) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { t } = useLocale();
@@ -55,7 +62,7 @@ export function SearchHeader({ value, onChangeText, onClose, onSubmit }: Props) 
         <AppTextInput
           value={value}
           onChangeText={onChangeText}
-          placeholder={t('searchPlaceholder')}
+          placeholder={placeholder ?? t('searchPlaceholder')}
           placeholderTextColor={colors.textMuted}
           style={[styles.input, { color: colors.text }]}
           autoFocus

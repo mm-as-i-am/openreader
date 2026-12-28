@@ -621,6 +621,7 @@ export default function ArticlesScreen() {
           onChangeText={setSearchQuery}
           onClose={closeSearch}
           onSubmit={submitSearch}
+          placeholder={feedId != null ? t('searchInThisFeed') : undefined}
         />
       ) : null}
 
