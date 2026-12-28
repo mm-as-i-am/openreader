@@ -36,7 +36,7 @@ import {
 import { setFeedTtsLanguage } from '@/db/feeds';
 import type { ItemDetail } from '@/db/types';
 import { resolveItemHtml } from '@/services/itemCache';
-import { hapticStar } from '@/utils/haptics';
+import { hapticContextMenu, hapticStar } from '@/utils/haptics';
 import { safeBack } from '@/utils/navigation';
 import {
   detectArticleLanguage,
@@ -855,7 +855,10 @@ export default function ArticleScreen() {
             style={styles.bottomBtn}
             disabled={!canWeb}
             onPress={openInAppBrowser}
-            onLongPress={openSystemBrowser}
+            onLongPress={() => {
+              hapticContextMenu();
+              openSystemBrowser();
+            }}
             delayLongPress={350}
           >
             <Ionicons
@@ -872,6 +875,7 @@ export default function ArticleScreen() {
               style={styles.bottomBtn}
               onPress={toggleSpeech}
               onLongPress={() => {
+                hapticContextMenu();
                 void stopSpeech();
                 openTtsLanguageModal();
               }}

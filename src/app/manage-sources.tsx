@@ -38,6 +38,7 @@ import type { Feed } from '@/db/types';
 import { removeFeed } from '@/services/feedManage';
 import { findFeedIconFromSite } from '@/services/icons';
 import { enqueueUnreadCacheForFeed } from '@/services/itemCache';
+import { hapticContextMenu } from '@/utils/haptics';
 import { pickBackupFolder, writeOpmlToFolder } from '@/services/backup';
 import { exportOpml } from '@/services/opml';
 import { confirmAction } from '@/utils/confirm';
@@ -114,6 +115,7 @@ function DragRow({
       startIndex.value = index;
       dragging.value = 1;
       ty.value = 0;
+      runOnJS(hapticContextMenu)();
       runOnJS(onDragStart)(index);
     })
     .onUpdate((e) => {
