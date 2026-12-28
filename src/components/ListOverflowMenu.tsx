@@ -71,6 +71,31 @@ export function ListOverflowMenu({
           >
             <Text style={[styles.label, { color: colors.text }]}>{t('automations')}</Text>
           </Pressable>
+          {onHeaderItems ? (
+            <>
+              <Pressable
+                style={styles.row}
+                onPress={() => {
+                  onClose();
+                  onHeaderItems();
+                }}
+              >
+                <Text style={[styles.label, { color: colors.text }]}>{t('headerItems')}</Text>
+              </Pressable>
+              <View style={[styles.separator, { backgroundColor: colors.border }]} />
+            </>
+          ) : null}
+          {onEditFeed ? (
+            <Pressable
+              style={styles.row}
+              onPress={() => {
+                onClose();
+                onEditFeed();
+              }}
+            >
+              <Text style={[styles.label, { color: colors.text }]}>{t('editFeed')}</Text>
+            </Pressable>
+          ) : null}
           {showTags ? (
             <Pressable
               style={styles.row}
@@ -112,17 +137,6 @@ export function ListOverflowMenu({
               />
             </View>
           ) : null}
-          {onHeaderItems ? (
-            <Pressable
-              style={styles.row}
-              onPress={() => {
-                onClose();
-                onHeaderItems();
-              }}
-            >
-              <Text style={[styles.label, { color: colors.text }]}>{t('headerItems')}</Text>
-            </Pressable>
-          ) : null}
           {onOpenInBrowser ? (
             <Pressable
               style={styles.row}
@@ -132,17 +146,6 @@ export function ListOverflowMenu({
               }}
             >
               <Text style={[styles.label, { color: colors.text }]}>{t('openInBrowser')}</Text>
-            </Pressable>
-          ) : null}
-          {onEditFeed ? (
-            <Pressable
-              style={styles.row}
-              onPress={() => {
-                onClose();
-                onEditFeed();
-              }}
-            >
-              <Text style={[styles.label, { color: colors.text }]}>{t('editFeed')}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -185,5 +188,10 @@ const styles = StyleSheet.create({
     flex: 1,
     flexShrink: 1,
     fontSize: 15,
+  },
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    marginVertical: 6,
+    marginHorizontal: 10,
   },
 });
