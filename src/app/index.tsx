@@ -26,6 +26,7 @@ import { FeedLongPressMenu } from '@/components/FeedLongPressMenu';
 import { AppSwitch } from '@/components/AppSwitch';
 import { EphemeralToast } from '@/components/EphemeralToast';
 import { ListOverflowMenu } from '@/components/ListOverflowMenu';
+import { ListTypographySheet } from '@/components/ListTypographySheet';
 import { MainRowLongPressMenu } from '@/components/MainRowLongPressMenu';
 import { MarkReadFab } from '@/components/MarkReadFab';
 import { TagEditModal } from '@/components/TagEditModal';
@@ -83,7 +84,6 @@ export default function SubscriptionsScreen() {
     dualPaneLeftPercent,
     setDualPaneLeftPercent,
     setLastAutoBackupAt,
-    listFontSizeStep,
     showAllArticles,
     setShowAllArticles,
     showStarredArticles,
@@ -118,6 +118,7 @@ export default function SubscriptionsScreen() {
   const [editTag, setEditTag] = useState<AssignedTag | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [listFontsOpen, setListFontsOpen] = useState(false);
   const [headerItemsOpen, setHeaderItemsOpen] = useState(false);
   const [subsMenuOpen, setSubsMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -398,7 +399,7 @@ export default function SubscriptionsScreen() {
             styles.feedTitle,
             {
               color: allMuted ? colors.textMuted : colors.text,
-              fontSize: 16 + listFontSizeStep,
+              fontSize: 16,
             },
           ]}
           numberOfLines={1}
@@ -442,7 +443,7 @@ export default function SubscriptionsScreen() {
               styles.feedTitle,
               {
                 color: starredMuted ? colors.textMuted : colors.text,
-                fontSize: 16 + listFontSizeStep,
+                fontSize: 16,
               },
             ]}
             numberOfLines={1}
@@ -491,7 +492,7 @@ export default function SubscriptionsScreen() {
                     styles.feedTitle,
                     {
                       color: muted ? colors.textMuted : colors.text,
-                      fontSize: 16 + listFontSizeStep,
+                      fontSize: 16,
                     },
                   ]}
                   numberOfLines={1}
@@ -771,6 +772,12 @@ export default function SubscriptionsScreen() {
               }
             : undefined
         }
+        onOpenFonts={dualPane ? () => setListFontsOpen(true) : undefined}
+      />
+
+      <ListTypographySheet
+        visible={listFontsOpen}
+        onClose={() => setListFontsOpen(false)}
       />
 
       <FeedLongPressMenu

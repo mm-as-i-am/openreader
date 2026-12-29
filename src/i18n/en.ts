@@ -342,8 +342,8 @@ export default {
     'No text-to-speech languages are available on this device.',
   ttsLanguageAuto: 'Automatic',
   ttsLanguageNotSet: 'Not set',
-  listFontSize: 'List font size',
-  listFontSizeHint: 'Feeds and article list text size',
+  listFont: 'List font',
+  listFontHint: 'Article list typeface, size, and line height',
   introNext: 'Next',
   introStart: 'Start OpenReader',
   introAbout:

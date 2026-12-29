@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { AppBar } from '@/components/AppBar';
 import { RemoteImagesDisabledAlert } from '@/components/RemoteImagesDisabledAlert';
@@ -18,7 +18,7 @@ import {
   type SortOrder,
   type ViewMode,
 } from '@/context/PrefsContext';
-import { useTheme } from '@/context/ThemeContext';
+import { articleFontLabel } from '@/utils/articleFont';
 import { safeBack } from '@/utils/navigation';
 import { DOUBLE_TAP_OPTIONS, doubleTapLabel } from '@/utils/settingsLabels';
 
@@ -38,7 +38,6 @@ function sortOrderLabel(order: SortOrder, t: (key: string) => string): string {
 
 export default function SettingsReadingScreen() {
   const { t } = useLocale();
-  const { colors } = useTheme();
   const {
     viewMode,
     setViewMode,
@@ -61,8 +60,9 @@ export default function SettingsReadingScreen() {
     setVoiceReading,
     markReadFabSide,
     markReadConfirm,
+    listFont,
     listFontSizeStep,
-    setListFontSizeStep,
+    listLineHeightStep,
   } = usePrefs();
   const [remoteImagesAlertOpen, setRemoteImagesAlertOpen] = useState(false);
   const [tapOpen, setTapOpen] = useState(false);
@@ -84,6 +84,7 @@ export default function SettingsReadingScreen() {
 
   const viewFormatLabel =
     articleViewFormat === 'web' ? t('viewFormatWeb') : t('viewFormatFeed');
+  const listFontValue = `${articleFontLabel(listFont, t)} · ${listFontSizeStep} · ${listLineHeightStep}`;
 
   return (
     <SettingsScreenBody>
@@ -116,38 +117,12 @@ export default function SettingsReadingScreen() {
             value={detailedList}
             onValueChange={setDetailedList}
           />
-          <View
-            style={[
-              styles.stepperRow,
-              { backgroundColor: colors.surface, borderBottomColor: colors.border },
-            ]}
-          >
-            <View style={styles.stepperText}>
-              <Text style={[styles.stepperTitle, { color: colors.text }]}>
-                {t('listFontSize')}
-              </Text>
-              <Text style={[styles.stepperHint, { color: colors.textMuted }]}>
-                {t('listFontSizeHint')}
-              </Text>
-            </View>
-            <View style={styles.stepper}>
-              <Pressable
-                style={[styles.stepBtn, { borderColor: colors.border }]}
-                onPress={() => setListFontSizeStep(listFontSizeStep - 1)}
-              >
-                <Text style={[styles.smallA, { color: colors.text }]}>A</Text>
-              </Pressable>
-              <Text style={[styles.stepValue, { color: colors.text }]}>
-                {listFontSizeStep}
-              </Text>
-              <Pressable
-                style={[styles.stepBtn, { borderColor: colors.border }]}
-                onPress={() => setListFontSizeStep(listFontSizeStep + 1)}
-              >
-                <Text style={[styles.bigA, { color: colors.text }]}>A</Text>
-              </Pressable>
-            </View>
-          </View>
+          <SettingsNavRow
+            title={t('listFont')}
+            hint={t('listFontHint')}
+            value={listFontValue}
+            onPress={() => router.push('/settings/reading-list-font' as Href)}
+          />
           <SettingsSwitchRow
             title={t('markReadOnScroll')}
             hint={t('markReadOnScrollHint')}
@@ -247,50 +222,3 @@ export default function SettingsReadingScreen() {
     </SettingsScreenBody>
   );
 }
-
-const styles = StyleSheet.create({
-  stepperRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 60,
-    paddingHorizontal: 4,
-    paddingVertical: 7,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: 14,
-  },
-  stepperText: { flex: 1 },
-  stepperTitle: {
-    fontSize: 16,
-    fontWeight: '400',
-  },
-  stepperHint: {
-    fontSize: 12,
-    marginTop: 2,
-  },
-  stepper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  stepBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 8,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  smallA: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  bigA: {
-    fontSize: 22,
-    fontWeight: '700',
-  },
-  stepValue: {
-    minWidth: 24,
-    textAlign: 'center',
-    fontWeight: '600',
-  },
-});

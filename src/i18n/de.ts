@@ -347,8 +347,8 @@ export default {
     'Auf diesem Gerät sind keine Vorlese-Sprachen verfügbar.',
   ttsLanguageAuto: 'Automatisch',
   ttsLanguageNotSet: 'Nicht festgelegt',
-  listFontSize: 'Listen-Schriftgröße',
-  listFontSizeHint: 'Textgröße für Feeds und Artikelliste',
+  listFont: 'Listen-Schrift',
+  listFontHint: 'Schrift, Größe und Zeilenhöhe der Artikelliste',
   introNext: 'Weiter',
   introStart: 'OpenReader starten',
   introAbout:

@@ -49,6 +49,8 @@ export type Prefs = {
   fontSizeStep: number;
   lineHeightStep: number;
   listFontSizeStep: number;
+  listLineHeightStep: number;
+  listFont: ArticleFont;
   articleFont: ArticleFont;
   theme: ThemePreference;
   feedSortMode: FeedSortMode;
@@ -108,6 +110,8 @@ type PrefsContextValue = Prefs & {
   setFontSizeStep: (value: number) => void;
   setLineHeightStep: (value: number) => void;
   setListFontSizeStep: (value: number) => void;
+  setListLineHeightStep: (value: number) => void;
+  setListFont: (value: ArticleFont) => void;
   setArticleFont: (value: ArticleFont) => void;
   setTheme: (value: ThemePreference) => void;
   setFeedSortMode: (value: FeedSortMode) => void;
@@ -168,6 +172,8 @@ export const prefsDefaults: Prefs = {
   fontSizeStep: 0,
   lineHeightStep: 0,
   listFontSizeStep: 0,
+  listLineHeightStep: 0,
+  listFont: 'system',
   articleFont: 'system',
   theme: 'system',
   feedSortMode: 'az',
@@ -270,6 +276,10 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
         patch({ lineHeightStep: clamp(value, LINE_MIN, LINE_MAX) }),
       setListFontSizeStep: (value: number) =>
         patch({ listFontSizeStep: clamp(value, FONT_MIN, FONT_MAX) }),
+      setListLineHeightStep: (value: number) =>
+        patch({ listLineHeightStep: clamp(value, LINE_MIN, LINE_MAX) }),
+      setListFont: (value: ArticleFont) =>
+        patch({ listFont: normalizeArticleFont(value) }),
       setArticleFont: (value: ArticleFont) =>
         patch({ articleFont: normalizeArticleFont(value) }),
       setTheme: (value: ThemePreference) => patch({ theme: value }),
@@ -340,6 +350,14 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
             FONT_MIN,
             FONT_MAX
           ),
+          listLineHeightStep: clamp(
+            value.listLineHeightStep ?? prefsDefaults.listLineHeightStep,
+            LINE_MIN,
+            LINE_MAX
+          ),
+          listFont: normalizeArticleFont(
+            value.listFont ?? prefsDefaults.listFont
+          ),
           articleFont: normalizeArticleFont(
             value.articleFont ?? prefsDefaults.articleFont
           ),
@@ -397,6 +415,8 @@ export async function loadPrefsFromStorage(): Promise<Prefs> {
       fontSizeStep: clamp(parsed.fontSizeStep ?? 0, FONT_MIN, FONT_MAX),
       lineHeightStep: clamp(parsed.lineHeightStep ?? 0, LINE_MIN, LINE_MAX),
       listFontSizeStep: clamp(parsed.listFontSizeStep ?? 0, FONT_MIN, FONT_MAX),
+      listLineHeightStep: clamp(parsed.listLineHeightStep ?? 0, LINE_MIN, LINE_MAX),
+      listFont: normalizeArticleFont(parsed.listFont),
       articleFont: normalizeArticleFont(parsed.articleFont),
       dualPaneLeftPercent: Math.round(
         clamp(

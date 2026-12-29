@@ -21,6 +21,7 @@ type Props = {
   onToggleFeedShowImages?: () => void;
   onOpenInBrowser?: () => void;
   onHeaderItems?: () => void;
+  onOpenFonts?: () => void;
 };
 
 export function ListOverflowMenu({
@@ -34,6 +35,7 @@ export function ListOverflowMenu({
   onToggleFeedShowImages,
   onOpenInBrowser,
   onHeaderItems,
+  onOpenFonts,
 }: Props) {
   const { t } = useLocale();
   const { colors } = useTheme();
@@ -120,6 +122,17 @@ export function ListOverflowMenu({
             >
               <Text style={[styles.label, { color: colors.text }]}>{t('showImages')}</Text>
               <MenuCheckbox checked={imagesChecked} />
+            </Pressable>
+          ) : null}
+          {onOpenFonts ? (
+            <Pressable
+              style={styles.row}
+              onPress={() => {
+                onClose();
+                onOpenFonts();
+              }}
+            >
+              <Text style={[styles.label, { color: colors.text }]}>{t('fonts')}</Text>
             </Pressable>
           ) : null}
           {showAutoSync ? (

@@ -1,7 +1,6 @@
 import { type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FeedIcon } from '@/components/FeedIcon';
-import { usePrefs } from '@/context/PrefsContext';
 import { useTheme } from '@/context/ThemeContext';
 import type { Feed } from '@/db/types';
 import { listLineWidth } from '@/theme/hairline';
@@ -29,8 +28,6 @@ export function FeedListRow({
   trailing,
 }: Props) {
   const { colors, resolved } = useTheme();
-  const { listFontSizeStep } = usePrefs();
-  const step = listFontSizeStep;
   const muted = feed.unread_count === 0;
   const bg = selected
     ? resolved === 'dark'
@@ -53,7 +50,7 @@ export function FeedListRow({
             styles.title,
             {
               color: muted ? colors.textMuted : colors.text,
-              fontSize: 16 + step,
+              fontSize: 16,
             },
           ]}
           numberOfLines={1}
@@ -66,7 +63,7 @@ export function FeedListRow({
               styles.meta,
               {
                 color: muted ? colors.textMuted : colors.textSecondary,
-                fontSize: 12 + step,
+                fontSize: 12,
               },
             ]}
           >

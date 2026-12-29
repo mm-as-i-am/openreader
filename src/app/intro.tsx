@@ -128,6 +128,8 @@ export default function IntroScreen() {
       fontSizeStep: prefs.fontSizeStep,
       lineHeightStep: prefs.lineHeightStep,
       listFontSizeStep: prefs.listFontSizeStep,
+      listLineHeightStep: prefs.listLineHeightStep,
+      listFont: prefs.listFont,
       articleFont: prefs.articleFont,
       theme: prefs.theme,
       feedSortMode: prefs.feedSortMode,

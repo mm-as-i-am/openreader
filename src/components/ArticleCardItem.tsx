@@ -4,6 +4,7 @@ import { ArticleTagLabels } from '@/components/ArticleTagLabels';
 import type { ItemListRow } from '@/db/types';
 import { usePrefs } from '@/context/PrefsContext';
 import { useTheme } from '@/context/ThemeContext';
+import { articleFontFamily } from '@/utils/articleFont';
 import { formatRelativeDate } from '@/utils/dates';
 import { decodeHtmlEntities } from '@/utils/text';
 
@@ -23,8 +24,10 @@ export function ArticleCardItem({
   onLongPress,
 }: Props) {
   const { colors, resolved } = useTheme();
-  const { listFontSizeStep } = usePrefs();
+  const { listFontSizeStep, listLineHeightStep, listFont } = usePrefs();
   const step = listFontSizeStep;
+  const line = listLineHeightStep * 2;
+  const fontFamily = articleFontFamily(listFont);
   const read = item.is_read !== 0;
   const starred = item.is_starred !== 0;
   const bg = highlighted
@@ -55,13 +58,14 @@ export function ArticleCardItem({
               {
                 color: read ? colors.textMuted : colors.textSecondary,
                 fontSize: 12 + step,
+                fontFamily,
               },
             ]}
             numberOfLines={1}
           >
             {item.feed_title}
           </Text>
-          <Text style={[styles.time, { color: dateColor, fontSize: 12 + step }]}>
+          <Text style={[styles.time, { color: dateColor, fontSize: 12 + step, fontFamily }]}>
             {dateLabel}
           </Text>
         </View>
@@ -76,7 +80,8 @@ export function ArticleCardItem({
                 color: read ? colors.textMuted : colors.text,
                 fontWeight: read ? '400' : '700',
                 fontSize: 16 + step,
-                lineHeight: 16 + step,
+                lineHeight: 16 + step + line,
+                fontFamily,
               },
             ]}
             numberOfLines={3}
@@ -91,7 +96,7 @@ export function ArticleCardItem({
           </Text>
         </View>
         {!showFeedTitle ? (
-          <Text style={[styles.time, { color: dateColor, fontSize: 12 + step }]}>
+          <Text style={[styles.time, { color: dateColor, fontSize: 12 + step, fontFamily }]}>
             {dateLabel}
           </Text>
         ) : null}
@@ -100,6 +105,7 @@ export function ArticleCardItem({
         names={item.tag_names}
         color={read ? colors.textMuted : colors.textSecondary}
         fontSize={11 + step}
+        style={{ fontFamily }}
       />
     </Pressable>
   );

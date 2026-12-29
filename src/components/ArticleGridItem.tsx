@@ -6,6 +6,7 @@ import type { ItemListRow } from '@/db/types';
 import { useTheme } from '@/context/ThemeContext';
 import { usePrefs } from '@/context/PrefsContext';
 import { resolveImageUri } from '@/services/itemCache';
+import { articleFontFamily } from '@/utils/articleFont';
 import { decodeHtmlEntities } from '@/utils/text';
 
 type Props = {
@@ -22,7 +23,8 @@ export function ArticleGridItem({
   onLongPress,
 }: Props) {
   const { colors, resolved } = useTheme();
-  const { showImages, loadRemoteImages, listFontSizeStep } = usePrefs();
+  const { showImages, loadRemoteImages, listFontSizeStep, listLineHeightStep, listFont } =
+    usePrefs();
   const read = item.is_read !== 0;
   const uri =
     loadRemoteImages && showImages && item.feed_load_images !== 0
@@ -32,6 +34,7 @@ export function ArticleGridItem({
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const imageFailed = failedKey === imageFailKey;
   const step = listFontSizeStep;
+  const fontFamily = articleFontFamily(listFont);
   const tileBg = highlighted
     ? resolved === 'dark'
       ? '#333333'
@@ -52,14 +55,24 @@ export function ArticleGridItem({
         ) : null}
         <View style={[styles.scrim, read && styles.scrimRead]} />
         <View style={styles.copy}>
-          <Text style={[styles.title, { fontSize: 14 + step, lineHeight: 18 + step }]} numberOfLines={4}>
+          <Text
+            style={[
+              styles.title,
+              {
+                fontSize: 14 + step,
+                lineHeight: 18 + step + listLineHeightStep * 2,
+                fontFamily,
+              },
+            ]}
+            numberOfLines={4}
+          >
             {decodeHtmlEntities(item.title)}
           </Text>
           <ArticleTagLabels
             names={item.tag_names}
             color="rgba(255,255,255,0.85)"
             fontSize={10 + step}
-            style={styles.tags}
+            style={{ fontFamily }}
           />
         </View>
       </View>

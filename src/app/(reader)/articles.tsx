@@ -30,6 +30,7 @@ import { AppSwitch } from '@/components/AppSwitch';
 import { AutomationCreateFab } from '@/components/AutomationCreateFab';
 import { EphemeralToast } from '@/components/EphemeralToast';
 import { ListOverflowMenu } from '@/components/ListOverflowMenu';
+import { ListTypographySheet } from '@/components/ListTypographySheet';
 import { MarkReadFab } from '@/components/MarkReadFab';
 import { SearchHeader } from '@/components/SearchHeader';
 import { WebPullToRefresh } from '@/components/WebPullToRefresh';
@@ -96,6 +97,7 @@ export default function ArticlesScreen() {
   const [hasMore, setHasMore] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [listFontsOpen, setListFontsOpen] = useState(false);
   const [headerItemsOpen, setHeaderItemsOpen] = useState(false);
   const [editFeed, setEditFeed] = useState<Feed | null>(null);
   const { runDelete, modalProps: deleteModalProps } = useDeleteFeedsProgress();
@@ -708,6 +710,12 @@ export default function ArticlesScreen() {
               }
             : undefined
         }
+        onOpenFonts={() => setListFontsOpen(true)}
+      />
+
+      <ListTypographySheet
+        visible={listFontsOpen}
+        onClose={() => setListFontsOpen(false)}
       />
 
       <HeaderItemsModal

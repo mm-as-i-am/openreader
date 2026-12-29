@@ -7,6 +7,7 @@ import { usePrefs } from '@/context/PrefsContext';
 import { useTheme } from '@/context/ThemeContext';
 import type { ItemListRow } from '@/db/types';
 import { resolveImageUri } from '@/services/itemCache';
+import { articleFontFamily } from '@/utils/articleFont';
 import { formatRelativeDate } from '@/utils/dates';
 import { decodeHtmlEntities } from '@/utils/text';
 
@@ -28,7 +29,8 @@ export function ArticleListItem({
   onLongPress,
 }: Props) {
   const { colors, resolved } = useTheme();
-  const { showImages, loadRemoteImages, listFontSizeStep } = usePrefs();
+  const { showImages, loadRemoteImages, listFontSizeStep, listLineHeightStep, listFont } =
+    usePrefs();
   const read = item.is_read !== 0;
   const starred = item.is_starred !== 0;
   const showThumb =
@@ -41,6 +43,8 @@ export function ArticleListItem({
   const thumbUri = showThumb && !thumbFailed ? showThumb : null;
   const summary = detailed && item.summary ? item.summary : null;
   const step = listFontSizeStep;
+  const line = listLineHeightStep * 2;
+  const fontFamily = articleFontFamily(listFont);
   const highlightBg =
     highlighted
       ? resolved === 'dark'
@@ -60,7 +64,8 @@ export function ArticleListItem({
             color: read ? colors.textMuted : colors.text,
             fontWeight: read ? '400' : '700',
             fontSize: 16 + step,
-            lineHeight: 16 + step,
+            lineHeight: 16 + step + line,
+            fontFamily,
           },
         ]}
         numberOfLines={detailed ? 3 : 2}
@@ -83,7 +88,8 @@ export function ArticleListItem({
         {
           color: read ? colors.textMuted : colors.textSecondary,
           fontSize: 14 + step,
-          lineHeight: 20 + step,
+          lineHeight: 20 + step + line,
+          fontFamily,
         },
       ]}
       numberOfLines={3}
@@ -93,7 +99,7 @@ export function ArticleListItem({
   ) : null;
 
   const dateText = (
-    <Text style={[styles.time, { color: dateColor, fontSize: 12 + step }]}>
+    <Text style={[styles.time, { color: dateColor, fontSize: 12 + step, fontFamily }]}>
       {dateLabel}
     </Text>
   );
@@ -125,6 +131,7 @@ export function ArticleListItem({
               {
                 color: read ? colors.textMuted : colors.textSecondary,
                 fontSize: 12 + step,
+                fontFamily,
               },
             ]}
             numberOfLines={1}
@@ -158,6 +165,7 @@ export function ArticleListItem({
         names={item.tag_names}
         color={read ? colors.textMuted : colors.textSecondary}
         fontSize={11 + step}
+        style={{ fontFamily }}
       />
     </Pressable>
   );
