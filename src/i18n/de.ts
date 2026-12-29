@@ -115,6 +115,12 @@ export default {
   unsubscribe: 'Kündigen',
   markFeedRead: 'Als gelesen markieren',
   markFeedUnread: 'Als ungelesen markieren',
+  hideAllArticlesOnMain: '„Alle Artikel“ auf dem Hauptbildschirm ausblenden',
+  hideStarredOnMain: '„Markierte Artikel“ auf dem Hauptbildschirm ausblenden',
+  hideAllArticlesConfirmTitle: '„Alle Artikel“ auf dem Hauptbildschirm ausblenden?',
+  hideStarredConfirmTitle: '„Markierte Artikel“ auf dem Hauptbildschirm ausblenden?',
+  hideOnMainConfirmMessage:
+    'Sie können dies unter Einstellungen > %{section} wieder einblenden.',
   renamePrompt: 'Neuer Feed-Titel',
   cancel: 'Abbrechen',
   save: 'Speichern',

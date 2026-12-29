@@ -85,7 +85,9 @@ export default function SubscriptionsScreen() {
     setLastAutoBackupAt,
     listFontSizeStep,
     showAllArticles,
+    setShowAllArticles,
     showStarredArticles,
+    setShowStarredArticles,
     showTags,
     headerShowUnreadOnly,
     headerShowRefresh,
@@ -110,6 +112,7 @@ export default function SubscriptionsScreen() {
   const [longPressStarred, setLongPressStarred] = useState(false);
   const [longPressStarredUnread, setLongPressStarredUnread] = useState(0);
   const [longPressStarredHasRead, setLongPressStarredHasRead] = useState(false);
+  const [longPressAllArticles, setLongPressAllArticles] = useState(false);
   const [editFeed, setEditFeed] = useState<Feed | null>(null);
   const { runDelete, modalProps: deleteModalProps } = useDeleteFeedsProgress();
   const [editTag, setEditTag] = useState<AssignedTag | null>(null);
@@ -187,6 +190,7 @@ export default function SubscriptionsScreen() {
       hapticContextMenu();
       setLongPressTag(null);
       setLongPressStarred(false);
+      setLongPressAllArticles(false);
       void (async () => {
         const readCount = await countReadInFeed(db, feed.id);
         setLongPressHasRead(readCount > 0);
@@ -201,6 +205,7 @@ export default function SubscriptionsScreen() {
       hapticContextMenu();
       setLongPressFeed(null);
       setLongPressStarred(false);
+      setLongPressAllArticles(false);
       void (async () => {
         const [unreadCount, readCount] = await Promise.all([
           countUnreadInTag(db, tag.id),
@@ -218,6 +223,7 @@ export default function SubscriptionsScreen() {
     hapticContextMenu();
     setLongPressFeed(null);
     setLongPressTag(null);
+    setLongPressAllArticles(false);
     void (async () => {
       const [unreadCount, readCount] = await Promise.all([
         countUnreadStarred(db),
@@ -228,6 +234,14 @@ export default function SubscriptionsScreen() {
       setLongPressStarred(true);
     })();
   }, [db]);
+
+  const onAllArticlesLongPress = useCallback(() => {
+    hapticContextMenu();
+    setLongPressFeed(null);
+    setLongPressTag(null);
+    setLongPressStarred(false);
+    setLongPressAllArticles(true);
+  }, []);
 
   const onUnsubscribe = useCallback(
     async (feed: Feed) => {
@@ -291,6 +305,24 @@ export default function SubscriptionsScreen() {
     await load();
   }, [db, load]);
 
+  const onMarkAllArticlesRead = useCallback(async () => {
+    await markAllRead(db, null);
+    await load();
+  }, [db, load]);
+
+  const hideMainRow = useCallback(
+    async (title: string, hide: () => void) => {
+      const ok = await confirmAction({
+        title,
+        message: t('hideOnMainConfirmMessage', { section: t('settingsLook') }),
+        confirmLabel: t('confirm'),
+        cancelLabel: t('cancel'),
+      });
+      if (ok) hide();
+    },
+    [t]
+  );
+
   const closeSearch = useCallback(() => {
     setSearchOpen(false);
     setSearchQuery('');
@@ -340,7 +372,7 @@ export default function SubscriptionsScreen() {
       style={[
         styles.feedRow,
         {
-          backgroundColor: selectBg(allSelected),
+          backgroundColor: selectBg(allSelected || longPressAllArticles),
           borderBottomColor: colors.border,
         },
       ]}
@@ -351,6 +383,7 @@ export default function SubscriptionsScreen() {
         }
         router.push('/articles');
       }}
+      onLongPress={onAllArticlesLongPress}
     >
       <View style={styles.allIcon}>
         <Ionicons
@@ -771,11 +804,35 @@ export default function SubscriptionsScreen() {
       />
 
       <MainRowLongPressMenu
+        visible={longPressAllArticles}
+        title={t('allArticles')}
+        hideLabel={t('hideAllArticlesOnMain')}
+        markReadLabel={t('markAllRead')}
+        showMarkUnread={false}
+        canMarkRead={allUnread > 0}
+        canMarkUnread={false}
+        onClose={() => setLongPressAllArticles(false)}
+        onHide={() => {
+          void hideMainRow(t('hideAllArticlesConfirmTitle'), () =>
+            setShowAllArticles(false)
+          );
+        }}
+        onMarkRead={() => void onMarkAllArticlesRead()}
+        onMarkUnread={() => {}}
+      />
+
+      <MainRowLongPressMenu
         visible={longPressStarred}
         title={t('starredArticles')}
+        hideLabel={t('hideStarredOnMain')}
         canMarkRead={longPressStarredUnread > 0}
         canMarkUnread={longPressStarredHasRead}
         onClose={() => setLongPressStarred(false)}
+        onHide={() => {
+          void hideMainRow(t('hideStarredConfirmTitle'), () =>
+            setShowStarredArticles(false)
+          );
+        }}
         onMarkRead={() => void onMarkStarredRead()}
         onMarkUnread={() => void onMarkStarredUnread()}
       />

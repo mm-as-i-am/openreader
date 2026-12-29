@@ -6,10 +6,14 @@ type Props = {
   visible: boolean;
   title: string;
   showEdit?: boolean;
+  hideLabel?: string;
+  markReadLabel?: string;
+  showMarkUnread?: boolean;
   canMarkRead: boolean;
   canMarkUnread: boolean;
   onClose: () => void;
   onEdit?: () => void;
+  onHide?: () => void;
   onMarkRead: () => void;
   onMarkUnread: () => void;
 };
@@ -18,10 +22,14 @@ export function MainRowLongPressMenu({
   visible,
   title,
   showEdit = false,
+  hideLabel,
+  markReadLabel,
+  showMarkUnread = true,
   canMarkRead,
   canMarkUnread,
   onClose,
   onEdit,
+  onHide,
   onMarkRead,
   onMarkUnread,
 }: Props) {
@@ -53,6 +61,18 @@ export function MainRowLongPressMenu({
             </Pressable>
           ) : null}
 
+          {hideLabel ? (
+            <Pressable
+              style={styles.row}
+              onPress={() => {
+                onClose();
+                onHide?.();
+              }}
+            >
+              <Text style={[styles.label, { color: colors.text }]}>{hideLabel}</Text>
+            </Pressable>
+          ) : null}
+
           <Pressable
             style={styles.row}
             disabled={!canMarkRead}
@@ -68,28 +88,30 @@ export function MainRowLongPressMenu({
                 { color: canMarkRead ? colors.text : colors.textMuted },
               ]}
             >
-              {t('markFeedRead')}
+              {markReadLabel ?? t('markFeedRead')}
             </Text>
           </Pressable>
 
-          <Pressable
-            style={styles.row}
-            disabled={!canMarkUnread}
-            onPress={() => {
-              if (!canMarkUnread) return;
-              onClose();
-              onMarkUnread();
-            }}
-          >
-            <Text
-              style={[
-                styles.label,
-                { color: canMarkUnread ? colors.text : colors.textMuted },
-              ]}
+          {showMarkUnread ? (
+            <Pressable
+              style={styles.row}
+              disabled={!canMarkUnread}
+              onPress={() => {
+                if (!canMarkUnread) return;
+                onClose();
+                onMarkUnread();
+              }}
             >
-              {t('markFeedUnread')}
-            </Text>
-          </Pressable>
+              <Text
+                style={[
+                  styles.label,
+                  { color: canMarkUnread ? colors.text : colors.textMuted },
+                ]}
+              >
+                {t('markFeedUnread')}
+              </Text>
+            </Pressable>
+          ) : null}
 
           <Pressable style={styles.row} onPress={onClose}>
             <Text style={[styles.label, { color: colors.textSecondary }]}>{t('cancel')}</Text>
