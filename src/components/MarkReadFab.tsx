@@ -13,7 +13,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '@/context/LocaleContext';
 import { usePrefs } from '@/context/PrefsContext';
 import { useTheme } from '@/context/ThemeContext';
-import { hapticMarkReadClick, hapticMarkReadDrop } from '@/utils/haptics';
+import {
+  hapticMarkReadClick,
+  hapticMarkReadDrop,
+  hapticMarkReadOverTarget,
+} from '@/utils/haptics';
 
 type Props = {
   onMarkAllRead: () => void;
@@ -80,7 +84,11 @@ export function MarkReadFab({ onMarkAllRead }: Props) {
       const targetX = left ? TARGET_OFFSET : -TARGET_OFFSET;
       const dx = e.translationX - targetX;
       const dy = e.translationY;
-      overTarget.set(Math.hypot(dx, dy) < HIT ? 1 : 0);
+      const over = Math.hypot(dx, dy) < HIT ? 1 : 0;
+      if (over && !overTarget.get()) {
+        runOnJS(hapticMarkReadOverTarget)();
+      }
+      overTarget.set(over);
     })
     .onEnd(() => {
       runOnJS(hapticMarkReadDrop)();

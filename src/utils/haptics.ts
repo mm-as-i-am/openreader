@@ -32,6 +32,17 @@ export function hapticMarkReadClick(): void {
   ignoreFailure(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
 }
 
+/** Feedback when the mark-as-read FAB is dragged onto the target. */
+export function hapticMarkReadOverTarget(): void {
+  if (Platform.OS === 'android') {
+    ignoreFailure(
+      Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Segment_Tick)
+    );
+    return;
+  }
+  ignoreFailure(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
+}
+
 /** Feedback when the mark-as-read FAB drag ends. */
 export function hapticMarkReadDrop(): void {
   if (Platform.OS === 'android') {
