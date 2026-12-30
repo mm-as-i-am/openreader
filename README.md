@@ -133,7 +133,21 @@ npm test
 
 ### Android
 
-Build an installable APK with [EAS](https://docs.expo.dev/build/introduction/), using your own Expo account and project:
+**On your own computer.** No Expo account needed. You need JDK 17 and the Android SDK, with `JAVA_HOME` and `ANDROID_HOME` set and the SDK licenses accepted. After `npm ci`:
+
+```bash
+npx expo prebuild --platform android
+cd android
+./gradlew assembleRelease
+```
+
+The APK is written to `android/app/build/outputs/apk/release/app-release.apk`.
+
+It is signed with a public debug key. That is fine for trying it on your own phone, but [set up your own key](https://docs.expo.dev/guides/local-app-production/) before sharing it. It cannot update an OpenReader installed from GitHub or Obtainium, because the signatures differ. Uninstall that one first, which deletes its articles, stars and tags.
+
+`android/` is generated and ignored by git. Run prebuild again after changing `app.json` or native packages. Each run recreates the folder, which removes any signing setup inside it. Prebuild also edits the scripts in `package.json`; do not commit that change.
+
+**In the cloud with [EAS](https://docs.expo.dev/build/introduction/).** Uses your own Expo account and project:
 
 ```bash
 npx eas-cli build -p android --profile preview
@@ -142,6 +156,8 @@ npx eas-cli build -p android --profile preview
 ### iOS
 
 Requires iOS 16.4 or newer. The project has no iOS bundle identifier yet, so Expo asks for one on the first build. Pick your own, for example `com.yourname.openreader`.
+
+Building on a Mac with Xcode needs no Expo account. Only the route without a Mac does.
 
 **Simulator, on a Mac with Xcode.** No Apple Developer account needed:
 
