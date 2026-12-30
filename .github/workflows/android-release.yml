@@ -4,12 +4,28 @@ on:
   push:
     branches:
       - main
+    # Keep in sync with NON_RELEASE_PATHS in scripts/write-release-notes.js
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'LICENSE'
+      - 'Makefile'
+      - 'eas.json'
+      - '.gitignore'
+      - '.github/**'
+      - '**/__tests__/**'
+      - 'jest.config.js'
+      - 'jest.setup.js'
+      - 'eslint.config.js'
+      - 'scripts/write-release-notes.js'
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   build-and-release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:

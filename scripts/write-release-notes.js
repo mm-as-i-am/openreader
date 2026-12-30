@@ -9,6 +9,23 @@ const root = path.resolve(__dirname, '..');
 const notesPath = path.join(root, 'src/generated/releaseNotes.json');
 const bodyPath = path.join(root, 'release-notes.md');
 
+// Commits touching only these paths are left out of the notes.
+// Keep in sync with paths-ignore in .github/workflows/android-release.yml
+const NON_RELEASE_PATHS = [
+  'docs/**',
+  '**/*.md',
+  'LICENSE',
+  'Makefile',
+  'eas.json',
+  '.gitignore',
+  '.github/**',
+  '**/__tests__/**',
+  'jest.config.js',
+  'jest.setup.js',
+  'eslint.config.js',
+  'scripts/write-release-notes.js',
+];
+
 function git(args) {
   return execFileSync('git', args, {
     cwd: root,
@@ -73,7 +90,8 @@ function previousCommit(release) {
 
 function commitSubjects(prev) {
   const range = prev ? `${prev}..HEAD` : 'HEAD';
-  const raw = git(['log', '--no-merges', '--pretty=format:%s', range]);
+  const pathspecs = ['.', ...NON_RELEASE_PATHS.map((p) => `:(exclude,glob)${p}`)];
+  const raw = git(['log', '--no-merges', '--pretty=format:%s', range, '--', ...pathspecs]);
   const notes = raw
     .split('\n')
     .map((line) => line.trim())
