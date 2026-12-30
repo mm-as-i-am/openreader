@@ -349,6 +349,7 @@ export default {
   ttsLanguageNotSet: 'Nicht festgelegt',
   listFont: 'Listen-Schrift',
   listFontHint: 'Schrift, Größe und Zeilenhöhe der Artikelliste',
+  whatsNewTitle: 'Neu in %{version}',
   introNext: 'Weiter',
   introStart: 'OpenReader starten',
   introAbout:

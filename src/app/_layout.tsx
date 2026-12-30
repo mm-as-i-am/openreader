@@ -6,6 +6,7 @@ import { AppLockGate } from '@/components/AppLockGate';
 import { ClientSqliteProvider } from '@/components/ClientSqliteProvider';
 import { MaintenanceHost } from '@/components/MaintenanceHost';
 import { ScreenCaptureHost } from '@/components/ScreenCaptureHost';
+import { WhatsNewHost } from '@/components/WhatsNewModal';
 import { LocaleProvider } from '@/context/LocaleContext';
 import { PrefsProvider } from '@/context/PrefsContext';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
@@ -39,6 +40,7 @@ export default function RootLayout() {
                 <ScreenCaptureHost />
                 <AppLockGate>
                   <ThemedStack />
+                  <WhatsNewHost />
                 </AppLockGate>
               </MaintenanceHost>
             </ClientSqliteProvider>

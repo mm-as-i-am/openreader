@@ -344,6 +344,7 @@ export default {
   ttsLanguageNotSet: 'Not set',
   listFont: 'List font',
   listFontHint: 'Article list typeface, size, and line height',
+  whatsNewTitle: 'What is new in %{version}',
   introNext: 'Next',
   introStart: 'Start OpenReader',
   introAbout:

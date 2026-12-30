@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -42,6 +44,13 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Collect release notes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: node scripts/write-release-notes.js
 
       - name: Build Android APK (EAS)
         id: build
@@ -91,11 +100,8 @@ jobs:
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: Openreader ${{ steps.meta.outputs.tag }}
-          body: |
-            Sideload Android APK (arm64-v8a).
-
-            - Commit: ${{ github.sha }}
-            - App version: ${{ steps.meta.outputs.version }}
+          body_path: release-notes.md
+          target_commitish: ${{ github.sha }}
           files: ${{ steps.meta.outputs.apk_name }}
           fail_on_unmatched_files: true
         env:

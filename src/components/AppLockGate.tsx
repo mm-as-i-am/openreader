@@ -31,6 +31,7 @@ import type { LocalAuthenticationError } from 'expo-local-authentication';
 
 type AppLockContextValue = {
   markUnlocked: () => void;
+  contentVisible: boolean;
 };
 
 const AppLockContext = createContext<AppLockContextValue | null>(null);
@@ -186,7 +187,11 @@ export function AppLockGate({ children }: { children: ReactNode }) {
     }
   }, [native, promptUnlock]);
 
-  const value = useMemo(() => ({ markUnlocked }), [markUnlocked]);
+  const contentVisible = !cover;
+  const value = useMemo(
+    () => ({ markUnlocked, contentVisible }),
+    [markUnlocked, contentVisible]
+  );
 
   return (
     <AppLockContext.Provider value={value}>
