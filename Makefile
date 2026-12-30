@@ -23,7 +23,7 @@ android-build-production:
 	eas build -p android --profile production
 
 ios-build-staging:
-	eas build -p ios --profile iosstaging --auto-submit
+	eas build -p ios --profile staging --auto-submit
 
 ios-build-production:
 	eas build -p ios --profile production --auto-submit
