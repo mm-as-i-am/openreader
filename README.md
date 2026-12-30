@@ -6,13 +6,12 @@
 
 **A fast, private RSS reader that keeps everything on your phone.**
 
-[![Release](https://img.shields.io/github/v/release/mm-as-i-am/openreader?label=release&color=1976d2)](https://github.com/mm-as-i-am/openreader/releases/latest)
-[![Build](https://img.shields.io/github/actions/workflow/status/mm-as-i-am/openreader/android-release.yml?branch=main&label=build)](https://github.com/mm-as-i-am/openreader/actions/workflows/android-release.yml)
-[![License](https://img.shields.io/github/license/mm-as-i-am/openreader?color=1976d2)](LICENSE)
+[![Release](docs/badges/release.svg)](https://github.com/mm-as-i-am/openreader/releases/latest)
+[![License](docs/badges/license.svg)](LICENSE)
 
 [Install](#install) · [Features](#what-you-get) · [Privacy](#privacy) · [Build](#build-from-source) · [Releases](https://github.com/mm-as-i-am/openreader/releases) · [Issues](https://github.com/mm-as-i-am/openreader/issues)
 
-[![Download APK](https://img.shields.io/badge/Download_APK-1976d2?style=for-the-badge&logo=android&logoColor=white)](https://github.com/mm-as-i-am/openreader/releases/latest)
+[![Download APK](docs/badges/download-apk.svg)](https://github.com/mm-as-i-am/openreader/releases/latest)
 
 </div>
 
@@ -42,7 +41,7 @@ It was inspired by gReader, a great Android reader that disappeared a long time 
 
 ## Install
 
-[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/mm-as-i-am/openreader)[<img src="https://raw.githubusercontent.com/machiav3lli/oandbackupx/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="80">](https://github.com/mm-as-i-am/openreader/releases/latest)
+[<img src="docs/badges/obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/mm-as-i-am/openreader)[<img src="docs/badges/github.png" alt="Get it on GitHub" height="80">](https://github.com/mm-as-i-am/openreader/releases/latest)
 
 **Obtainium:** installs OpenReader and keeps it up to date. With [Obtainium](https://github.com/ImranR98/Obtainium) already on your phone, tap the badge there, or add this address in the app:
 
@@ -121,19 +120,9 @@ npm ci
 npx expo start
 ```
 
-Press `w` to open the web version. On a phone, use a development build, because the app includes native modules that Expo Go does not have.
-
-Run the checks:
-
-```bash
-npm run lint
-npm run typecheck
-npm test
-```
-
 ### Android
 
-**On your own computer.** No Expo account needed. You need JDK 17 and the Android SDK, with `JAVA_HOME` and `ANDROID_HOME` set and the SDK licenses accepted. After `npm ci`:
+**Locally.** You need JDK 17 and the Android SDK. After `npm ci`:
 
 ```bash
 npx expo prebuild --platform android
@@ -155,9 +144,9 @@ npx eas-cli build -p android --profile preview
 
 ### iOS
 
-Requires iOS 16.4 or newer. The project has no iOS bundle identifier yet, so Expo asks for one on the first build. Pick your own, for example `com.yourname.openreader`.
+Requires iOS 16.4 or newer.
 
-Building on a Mac with Xcode needs no Expo account. Only the route without a Mac does.
+Building on a Mac with Xcode.
 
 **Simulator, on a Mac with Xcode.** No Apple Developer account needed:
 
@@ -165,20 +154,18 @@ Building on a Mac with Xcode needs no Expo account. Only the route without a Mac
 npx expo run:ios --configuration Release
 ```
 
-**Your own iPhone, on a Mac with Xcode.** Needs a paid Apple Developer account, because the app uses the push notification entitlement:
+**Your own iPhone, on a Mac with Xcode.** Needs an Apple Developer account:
 
 ```bash
 npx expo run:ios --device --configuration Release
 ```
 
-**Your own iPhone, without a Mac.** EAS builds it in the cloud. This also needs a paid Apple Developer account, plus your own Expo account and project. Register the phone first, then build and open the install link on it:
+**Your own iPhone, without a Mac.** EAS builds it in the cloud. Needs a paid Apple Developer account, plus your own Expo account and project. Register the phone first, then build and open the install link on it:
 
 ```bash
 npx eas-cli device:create
 npx eas-cli build -p ios --profile preview
 ```
-
-Feeds and pictures served over plain `http://` do not load on iOS, because the project only allows them on Android.
 
 ## How releases work
 
