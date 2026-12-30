@@ -6,7 +6,8 @@
 
 **A fast, private RSS reader that keeps everything on your phone.**
 
-[![Release](docs/badges/release.svg)](https://github.com/mm-as-i-am/openreader/releases/latest)
+[![Release](https://img.shields.io/github/v/release/mm-as-i-am/openreader?label=release&color=1976d2)](https://github.com/mm-as-i-am/openreader/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/mm-as-i-am/openreader/android-release.yml?branch=main&label=build)](https://github.com/mm-as-i-am/openreader/actions/workflows/android-release.yml)
 [![License](docs/badges/license.svg)](LICENSE)
 
 [Install](#install) · [Features](#what-you-get) · [Privacy](#privacy) · [Build](#build-from-source) · [Releases](https://github.com/mm-as-i-am/openreader/releases) · [Issues](https://github.com/mm-as-i-am/openreader/issues)
